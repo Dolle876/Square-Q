@@ -518,6 +518,7 @@
     .tmtop{gap:6px;padding:6px 8px}.tmtop button{padding:6px 10px;font-size:.85rem}
     .tmbot{gap:6px;padding:6px 8px}.tmbot button{padding:8px 12px}
   }
+  .tmbox input{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit}
   .tmbox>*{flex-shrink:0}.tmbox textarea{min-height:76px}
   .tmcal{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}.tmday{aspect-ratio:1;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.68rem;color:var(--muted)}.tmday i{font-style:normal}
   .tmday.l1{background:color-mix(in srgb,var(--accent) 25%,var(--panel))}.tmday.l2{background:color-mix(in srgb,var(--accent) 45%,var(--panel))}.tmday.l3{background:color-mix(in srgb,var(--accent) 68%,var(--panel));color:var(--ink)}.tmday.l4{background:var(--accent);color:var(--accent-ink)}
@@ -859,7 +860,7 @@
   </div>
   <div id="rmRes" class="panel hidden"><div id="rmResT"></div><div class="row" style="justify-content:center"><button class="main" id="rmNew"></button><button id="rmExit2">Salir</button></div></div>
   <div id="rmCmtBox" class="hidden"><textarea id="rmCmt" rows="2" placeholder="Comentario…"></textarea></div>
-  <div class="tmbot"><button id="rm2">+2</button><button id="rmDnf">DNF</button><button id="rmCm">💬 Comentario</button><button id="rmDel">Borrar último</button></div>
+  <div class="tmbot"><button id="rm2">+2</button><button id="rmDnf">DNF</button><button id="rmCm">💬 Comentario</button><button id="rmAdd" class="hidden">✍ Agregar tiempo</button><button id="rmDel">Borrar último</button></div>
 </div>
 <div id="splitScope" class="hidden">
 <main id="viewSplit">
@@ -2226,7 +2227,7 @@ try { if (localStorage.getItem("squareq_pc_open") === "1") pcOpen(true); } catch
 
   const ROWS2 = [
 ["Gráficos","Charts","Gráficos"],["Mostrar","Show","Mostrar"],["Últimos 50","Last 50","Últimos 50"],["Últimos 100","Last 100","Últimos 100"],["Últimos 500","Last 500","Últimos 500"],["Todos","All","Todos"],
-["Hacen falta al menos 2 solves para graficar.","At least 2 solves are needed to draw a chart.","São necessários pelo menos 2 solves para o gráfico."],["Deshacer","Undo","Desfazer"],["Categoría recuperada.","Category restored.","Categoria recuperada."],
+["Hacen falta al menos 2 solves para graficar.","At least 2 solves are needed to draw a chart.","São necessários pelo menos 2 solves para o gráfico."],["Deshacer","Undo","Desfazer"],["Solve borrado","Solve deleted","Solve apagado"],["Ya no se puede deshacer: hubo cambios después.","Can't undo anymore: things changed afterwards.","Não dá mais para desfazer: houve mudanças depois."],["✍ Agregar tiempo","✍ Add time","✍ Adicionar tempo"],["Agregar","Add","Adicionar"],["Categoría recuperada.","Category restored.","Categoria recuperada."],
 ["Subir CSV de tiempos","Upload times CSV","Enviar CSV de tempos"],["Subir CSV de todas las categorías","Upload CSV of all categories","Enviar CSV de todas as categorias"],["+ Agregar","+ Add","+ Adicionar"],
 ["Podés agregar varios puzzles (por ejemplo 2x2, 3x3, 4x4): cada solve te da una mezcla de cada uno, con flechitas para pasar de una a otra. Si no agregás ninguno, la categoría no usa mezclas.","You can add several puzzles (for example 2x2, 3x3, 4x4): each solve gives you one scramble for each, with arrows to switch between them. If you add none, the category uses no scrambles.","Você pode adicionar vários puzzles (por exemplo 2x2, 3x3, 4x4): cada solve dá um embaralhamento de cada um, com setas para alternar. Se não adicionar nenhum, a categoria não usa embaralhamentos."],
 ["No se pudo leer el CSV (tiene que ser el que se descarga desde acá).","Couldn't read the CSV (it must be the one downloaded from here).","Não foi possível ler o CSV (precisa ser o baixado daqui)."],
@@ -2295,6 +2296,7 @@ try { if (localStorage.getItem("squareq_pc_open") === "1") pcOpen(true); } catch
   ];
   // Reglas para textos con números o nombres adentro: [regex, en, pt]
   const RULES = [
+[/^Resolución (\d+) de (\d+) · formatos:/,"Solve $1 of $2 · formats:","Resolução $1 de $2 · formatos:"],[/\(con \+2\)/,"(with +2)","(com +2)"],
 [/^Categoría «(.+)» borrada$/,"Category “$1” deleted","Categoria «$1» apagada"],
 [/^(\d+) tiempos agregados · (\d+) repetidos omitidos · (\d+) filas inválidas( · (\d+) categorías nuevas)?$/,"$1 times added · $2 duplicates skipped · $3 invalid rows$4","$1 tempos adicionados · $2 repetidos ignorados · $3 linhas inválidas$4"],[/ · (\d+) categorías nuevas/," · $1 new categories"," · $1 novas categorias"],
 [/^Mezclas: (.+) · oficiales \(TNoodle\) cuando hay pool y generadas por la página \(no oficiales\) en el resto$/,"Scrambles: $1 · official (TNoodle) when there is a pool, page-generated (unofficial) for the rest","Embaralhamentos: $1 · oficiais (TNoodle) quando há pool, gerados pela página (não oficiais) no resto"],
@@ -2962,9 +2964,27 @@ function renderList() {
 }
 $("tmPgP").onclick = () => { listPage--; renderList(); }; $("tmPgN").onclick = () => { listPage++; renderList(); };
 $("tmChR").onchange = () => renderChart(); buildChartToggles();
+/* Deshacer al borrar una solve. delSeq sube cada vez que entra una solve nueva o cambia la sesión: si cambió, ya no se puede deshacer sin desordenar el promedio. */
+let delSeq = 0;
+const snapDel = (cid, s) => ({ cid, s, idx: solvesOf(cid).indexOf(s), avgs: avgsOf(cid).slice(), si: R.open && R.cat && R.cat.id === cid ? R.sess.indexOf(s) : -1, last: R.open && R.last === s, rec: R.rec, seq: delSeq });
+function offerUndo(sn) {
+  toast2("Solve borrado", "Deshacer", () => {
+    if (sn.seq !== delSeq || (R.open && R.phase === "running")) { toast("Ya no se puede deshacer: hubo cambios después."); return; }
+    const S = solvesOf(sn.cid); if (S.includes(sn.s)) return;
+    S.splice(Math.max(0, Math.min(sn.idx, S.length)), 0, sn.s);
+    D.avgs[sn.cid] = sn.avgs.concat(avgsOf(sn.cid).filter(a => !sn.avgs.includes(a)));
+    if (R.open && R.cat && R.cat.id === sn.cid) {
+      if (sn.si >= 0 && !R.sess.includes(sn.s)) R.sess.splice(Math.min(sn.si, R.sess.length), 0, sn.s);
+      if (sn.last) R.last = sn.s; if (sn.rec && D.avgs[sn.cid].includes(sn.rec)) R.rec = sn.rec;
+    }
+    save(); afterEdit(); if (R.open && R.rec && R.sess.length >= R.n) drawResult();
+  });
+}
 function toast2(text, label, fn) {
   const d = el("div", "tmtoast", ""), tr = x => window.sqTr ? window.sqTr(x) : x; d.appendChild(el("span", null, tr(text)));
-  const b = el("button", "small main", tr(label)); b.style.marginLeft = "10px"; b.onclick = () => { fn(); d.remove(); }; d.appendChild(b); document.body.appendChild(d); setTimeout(() => d.remove(), 9000);
+  const b = el("button", "small main", tr(label)); b.style.marginLeft = "10px"; b.onclick = () => { fn(); d.remove(); }; d.appendChild(b);
+  if (R.open) { const bar = document.querySelector("#tmRun .tmbot"); d.style.bottom = ((bar ? bar.offsetHeight : 56) + 16) + "px"; }   /* dentro del timer, por encima de la barra de botones para no taparla */
+  document.body.appendChild(d); setTimeout(() => d.remove(), 9000);
 }
 function delCat(id) {
   const idx = D.cats.findIndex(x => x.id === id); if (idx < 0) return; const cat = D.cats[idx], data = { s: D.solves[id], a: D.avgs[id], p: D.pending[id] };
@@ -3081,7 +3101,7 @@ function openDlg(s) {
     $("d2").onclick = () => { s.plus = (s.plus || 0) + 1; upd(); }; $("dm").onclick = () => { s.plus = Math.max(0, (s.plus || 0) - 1); upd(); };
     $("dn").onclick = () => { s.dnf = !s.dnf; upd(); }; $("dc").oninput = e => { s.comment = e.target.value; save(); };
     $("dk").onclick = () => { w.classList.add("hidden"); afterEdit(); };
-    $("dx").onclick = () => { D.solves[c.id] = solvesOf(c.id).filter(x => x !== s); save(); recomputeAvgs(c.id); w.classList.add("hidden"); afterEdit(); };
+    $("dx").onclick = () => { const sn = snapDel(c.id, s); D.solves[c.id] = solvesOf(c.id).filter(x => x !== s); save(); recomputeAvgs(c.id); w.classList.add("hidden"); afterEdit(); offerUndo(sn); };
   };
   draw();
 }
@@ -3340,7 +3360,7 @@ $("tmMAdd").onclick = () => {
   const ms = parseTime($("tmMTime").value); if (ms === null) { toast("Tiempo inválido. Usá 12.34 o 1:02.34."); return; }
   const dt = new Date(($("tmMDate").value || dayKey(Date.now())) + "T12:00:00").getTime(); if (!isFinite(dt) || dt > Date.now() + 864e5) { toast("Fecha inválida."); return; }
   const S = solvesOf(cur.id); S.push({ id: uid(), ms, plus: 0, dnf: false, date: dt, scramble: "", comment: $("tmMCmt").value.trim(), manual: true }); S.sort((a, b) => a.date - b.date);
-  save(); $("tmMTime").value = ""; $("tmMCmt").value = ""; toast("Tiempo agregado."); renderCat();
+  delSeq++; save(); $("tmMTime").value = ""; $("tmMCmt").value = ""; toast("Tiempo agregado."); renderCat();
 };
 $("tmDays").oninput = () => { listPage = 0; renderList(); }; $("tmSort").onchange = () => { listPage = 0; renderList(); };
 $("tmSingle").onclick = () => openRun("single");
@@ -3357,7 +3377,7 @@ async function openRun(mode, n, kind, resume) {
   const c = cur; if (!c) return; let pr = null;
   if (resume) { pr = (D.pending[c.id] || []).find(p => p.id === resume); if (!pr) return; mode = "avg"; n = pr.n; kind = pr.kind; }
   await loadComps(c);
-  Object.assign(R, { open: true, cat: c, mode, n: n || 0, kind: kind || "ao", sess: [], phase: "idle", last: null, pend: "", peek: false, rec: null, inspOn: D.set.insp !== false, iOn: false, pbMsg: "", recMsg: "", warned: false, down: false });
+  delSeq++; Object.assign(R, { open: true, cat: c, mode, n: n || 0, kind: kind || "ao", sess: [], phase: "idle", last: null, pend: "", peek: false, rec: null, inspOn: D.set.insp !== false, iOn: false, pbMsg: "", recMsg: "", warned: false, down: false });
   if (pr) { R.sess = pr.ids.map(i => solvesOf(c.id).find(s => s.id === i)).filter(Boolean); R.last = R.sess[R.sess.length - 1] || null; D.pending[c.id] = D.pending[c.id].filter(p => p !== pr); save(); }
   $("tmRun").classList.remove("hidden"); document.body.style.overflow = "hidden"; $("rmRes").classList.add("hidden"); $("rmCmtBox").classList.add("hidden");
   $("rmTitle").textContent = c.name + " · " + (mode === "single" ? "Single" : (kind + n)); $("rmNew").textContent = mode === "avg" ? "Empezar un " + kind + n + " nuevo" : "Reiniciar";
@@ -3366,7 +3386,7 @@ async function openRun(mode, n, kind, resume) {
   if (actx && actx.state === "suspended") actx.resume(); else beep(1, .001);
 }
 function closeRun() {
-  if (!R.open) return;
+  if (!R.open) return; delSeq++;
   if (R.mode === "avg" && R.cat && R.sess.length > 0 && R.sess.length < R.n) { (D.pending[R.cat.id] = D.pending[R.cat.id] || []).push({ id: uid(), kind: R.kind, n: R.n, ids: R.sess.map(s => s.id), date: Date.now() }); save(); toast("Promedio guardado para seguirlo después."); }
   cancelAnimationFrame(R.raf); cancelAnimationFrame(R.iRaf); R.iOn = false; clearTimeout(R.hT); R.open = false; $("tmRun").classList.add("hidden"); document.body.style.overflow = ""; stackOff(); if (cur) renderCat();
 }
@@ -3410,7 +3430,7 @@ function updPeek() {
   box.innerHTML = h; box.classList.remove("hidden");
 }
 $("rmPeek").onclick = e => { R.peek = !R.peek; e.currentTarget.blur(); updPeek(); };
-const updProg = () => { $("rmProg").textContent = R.mode === "avg" ? `${R.sess.length}/${R.n}` : `${solvesOf(R.cat.id).length} solves`; if (R.sess.length !== R.n - 1) R.peek = false; updPeek(); };
+const updProg = () => { $("rmAdd").classList.toggle("hidden", !(R.mode === "avg" && R.sess.length < R.n)); $("rmProg").textContent = R.mode === "avg" ? `${R.sess.length}/${R.n}` : `${solvesOf(R.cat.id).length} solves`; if (R.sess.length !== R.n - 1) R.peek = false; updPeek(); };
 function tick() { if (R.phase === "running") { setTime(fmt(Math.floor(performance.now() - R.t0)), "run"); R.raf = requestAnimationFrame(tick); } }
 function boxIdle() { const b = $("rmIbox"); b.className = "tmibox"; b.textContent = "⏱ Tiempo de inspección · tocá para iniciar"; b.classList.toggle("hidden", !R.inspOn); }
 function inspStart() {
@@ -3429,10 +3449,10 @@ function startSolve(now, fromStack) {
   if (R.iOn) { const e = (now - R.i0) / 1000; if (e > 17) R.dnf = true; else if (e > 15) R.pen = 1; inspStop(); }
   R.phase = "running"; R.t0 = now; R.fromStack = !!fromStack; R.down = false; clearTimeout(R.hT); $("rmMsg").textContent = ""; $("rmRes").classList.add("hidden"); $("rmCmtBox").classList.add("hidden"); updPeek(); tick();
 }
-function finish(ms) {
-  cancelAnimationFrame(R.raf); const c = R.cat, S = solvesOf(c.id), prev = S.map(eff).filter(x => x < Infinity);
-  const note = R.dnf ? "DNF por inspección (más de 17 s)" : R.pen ? "+2 por inspección (más de 15 s)" : "";
-  const s = { id: uid(), ms: Math.round(ms), plus: R.pen, dnf: R.dnf, date: Date.now(), scramble: R.scr, comment: R.pend || "" }; R.pend = ""; S.push(s); save();
+function finish(ms, manual) {
+  cancelAnimationFrame(R.raf); delSeq++; const c = R.cat, S = solvesOf(c.id), prev = S.map(eff).filter(x => x < Infinity);
+  const note = manual ? "" : R.dnf ? "DNF por inspección (más de 17 s)" : R.pen ? "+2 por inspección (más de 15 s)" : "";
+  const s = { id: uid(), ms: Math.round(ms), plus: R.pen, dnf: R.dnf, date: Date.now(), scramble: R.scr, comment: R.pend || "" }; if (manual) s.manual = true; R.pend = ""; S.push(s); save();
   R.sess.push(s); R.last = s; R.phase = "idle"; R.cool = performance.now() + 450; R.pen = 0; R.dnf = false;
   R.pbMsg = !s.dnf && prev.length && eff(s) < Math.min(...prev) ? "🎉 ¡PB single!" : "";
   showLast(); updProg(); cmtSync();
@@ -3475,12 +3495,26 @@ $("rmDnf").onclick = () => editLast(s => { s.dnf = !s.dnf; });
 $("rmCm").onclick = () => { const b = $("rmCmtBox");   /* sin resolución previa: el comentario queda para la próxima */ b.classList.toggle("hidden"); if (!b.classList.contains("hidden")) $("rmCmt").focus(); };
 $("rmCmt").oninput = e => { if (R.last) { R.last.comment = e.target.value; save(); renderSide(); } else R.pend = e.target.value; };
 $("rmDel").onclick = () => {
-  if (!R.last || R.phase === "running") return; const s = R.last, id = R.cat.id;
+  if (!R.last || R.phase === "running") return; const s = R.last, id = R.cat.id, sn = snapDel(id, s);
   D.solves[id] = solvesOf(id).filter(x => x !== s); R.sess = R.sess.filter(x => x !== s);
   if (R.rec) { D.avgs[id] = avgsOf(id).filter(a => a !== R.rec); R.rec = null; $("rmRes").classList.add("hidden"); }
-  R.last = R.sess[R.sess.length - 1] || null; save(); updProg(); showLast(); R.pbMsg = ""; $("rmMsg").textContent = "Solve borrado."; $("rmCmtBox").classList.add("hidden"); cmtSync(); renderSide(); renderRec();
+  R.last = R.sess[R.sess.length - 1] || null; save(); updProg(); showLast(); R.pbMsg = ""; $("rmMsg").textContent = "Solve borrado."; $("rmCmtBox").classList.add("hidden"); cmtSync(); renderSide(); renderRec(); offerUndo(sn);
 };
-$("rmNew").onclick = () => { R.sess = []; R.last = null; R.rec = null; R.pbMsg = ""; $("rmRes").classList.add("hidden"); setTime("0.00", ""); updProg(); newScr(); $("rmMsg").textContent = ""; renderSide(); cmtSync(); };
+function parseEntry(t) {
+  t = String(t).trim(); if (/^dnf$/i.test(t)) return { ms: 0, plus: 0, dnf: true };
+  const m = /^(.*?)\s*(\+2?)?$/.exec(t), ms = parseTime(m[1]); return ms === null ? null : { ms, plus: m[2] ? 1 : 0, dnf: false };
+}
+/* Solo se escribe un tiempo después de tocar el botón: así nunca hay un campo abierto que se "coma" las teclas del timer. */
+function openAddTime() {
+  if (!R.open || R.mode !== "avg" || R.phase === "running" || R.sess.length >= R.n) return;
+  inspStop(); const w = $("tmDlg"); w.classList.remove("hidden");
+  w.querySelector(".tmbox").innerHTML = `<h3>Agregar tiempo</h3><div class="meta">Resolución ${R.sess.length + 1} de ${R.n} · formatos: 12.34 · 1:02.34 · 12.34+ (con +2) · DNF</div><input id="aT" autocomplete="off" placeholder="12.34"><div class="meta" id="aErr" style="color:var(--warn)"></div><div class="row"><button id="aX">Cancelar</button><span style="flex:1"></span><button class="main" id="aOk">Agregar</button></div>`;
+  const close = () => w.classList.add("hidden"), go = () => { const e = parseEntry($("aT").value); if (!e) { $("aErr").textContent = "Tiempo inválido. Usá 12.34 o 1:02.34."; return; } close(); R.pen = e.plus; R.dnf = e.dnf; finish(e.ms, true); };
+  $("aX").onclick = close; $("aOk").onclick = go; $("aT").onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); go(); } };
+  $("aT").focus();
+}
+$("rmAdd").onclick = openAddTime;
+$("rmNew").onclick = () => { delSeq++; R.sess = []; R.last = null; R.rec = null; R.pbMsg = ""; $("rmRes").classList.add("hidden"); setTime("0.00", ""); updProg(); newScr(); $("rmMsg").textContent = ""; renderSide(); cmtSync(); };
 $("rmExit").onclick = () => closeRun(); $("rmExit2").onclick = () => closeRun();
 $("rmInsp").onclick = () => { R.inspOn = !R.inspOn; D.set.insp = R.inspOn; save(); $("rmInsp").textContent = "Inspección: " + (R.inspOn ? "sí" : "no"); inspStop(); };
 $("rmIbox").onclick = inspStart;
@@ -3510,7 +3544,9 @@ const pad = $("tmRun");
 pad.addEventListener("pointerdown", e => { if (e.target.closest("button,a,input,select,textarea,.tmside,#rmRes,#rmCmtBox")) { if (R.phase === "running") { e.preventDefault(); down(performance.now()); } return; } e.preventDefault(); down(performance.now()); });
 addEventListener("pointerup", () => { if (R.open) up(performance.now()); });
 addEventListener("keydown", e => {
-  if (!R.open || e.repeat) return; if (e.code === "Escape") { closeRun(); return; }
+  if (!R.open || e.repeat) return;
+  if (!$("tmDlg").classList.contains("hidden")) { if (e.code === "Escape") $("tmDlg").classList.add("hidden"); return; }   /* con un cuadro abierto, las teclas no activan el timer */
+  if (e.code === "Escape") { closeRun(); return; }
   if (e.target.closest && e.target.closest("input,textarea,select")) return;
   if (R.phase === "running") { e.preventDefault(); down(performance.now()); return; }
   if ((e.code === "ArrowLeft" || e.code === "ArrowRight") && R.scrs && R.scrs.length > 1) { e.preventDefault(); showPart((R.si + (e.code === "ArrowRight" ? 1 : -1) + R.scrs.length) % R.scrs.length); return; }
@@ -3549,7 +3585,7 @@ function stPkt(p) {
   SM.lastPkt = performance.now(); const prev = SM.prevMs; SM.prevMs = p.ms;
   const moving = prev !== null && p.ms > prev, same = prev !== null && p.ms === prev && p.ms > 0; SM.same = same ? SM.same + 1 : 0;
   $("rmStk").textContent = "Stackmat: señal OK · estado «" + (p.st === " " ? "␣" : p.st) + "» (" + p.st.charCodeAt(0) + ") · " + fmt(p.ms);
-  if (!R.open || (R.rec && !$("rmRes").classList.contains("hidden"))) return;
+  if (!R.open || !$("tmDlg").classList.contains("hidden") || (R.rec && !$("rmRes").classList.contains("hidden"))) return;
   const now = performance.now();
   if (R.phase === "idle" && now > R.cool) {
     if (p.st === " " || (moving && p.ms < 3000 && p.st !== "S")) { startSolve(now, true); setTime(fmt(p.ms), "run"); }
