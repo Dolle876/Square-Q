@@ -444,7 +444,7 @@
   .tmbox{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
   .tmbox h3{margin:0;font-size:1.6rem}.tmscr2{font:.9rem/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}.tmbox textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
   .tmtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400;background:var(--panel);border:1px solid var(--warn);padding:10px 16px;border-radius:12px}
-  .tmpeek{max-width:min(92vw,460px);padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:.92rem;line-height:1.6}.tmpeek b{font-variant-numeric:tabular-nums}.tmpeek .pk2{color:var(--muted)}.tmibox{min-width:min(86vw,360px);padding:14px 22px;border-radius:14px;border:2px dashed var(--line);background:var(--panel);color:var(--muted);font:600 1rem system-ui}
+  .tmpeek{max-width:min(92vw,460px);padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:.92rem;line-height:1.6}.tmpeek b{font-variant-numeric:tabular-nums}.tmpeek .pkb{padding:2px 9px;min-height:0;font-size:.85rem;margin-left:4px}.tmpeek .pk2{color:var(--muted)}.tmibox{min-width:min(86vw,360px);padding:14px 22px;border-radius:14px;border:2px dashed var(--line);background:var(--panel);color:var(--muted);font:600 1rem system-ui}
   .tmibox.on{border-style:solid;border-color:var(--accent);color:var(--ink);font-size:2.4rem;font-variant-numeric:tabular-nums}
   .tmibox.warn{border-color:#f5a524;color:#f5a524}.tmibox.warn2,.tmibox.bad{border-color:#e5484d;color:#e5484d}
   #splitScope main{ max-width:760px; margin:0 auto; padding:20px 16px 48px; }
@@ -2227,7 +2227,7 @@ try { if (localStorage.getItem("squareq_pc_open") === "1") pcOpen(true); } catch
 
   const ROWS2 = [
 ["Gráficos","Charts","Gráficos"],["Mostrar","Show","Mostrar"],["Últimos 50","Last 50","Últimos 50"],["Últimos 100","Last 100","Últimos 100"],["Últimos 500","Last 500","Últimos 500"],["Todos","All","Todos"],
-["Hacen falta al menos 2 solves para graficar.","At least 2 solves are needed to draw a chart.","São necessários pelo menos 2 solves para o gráfico."],["Deshacer","Undo","Desfazer"],["Solve borrado","Solve deleted","Solve apagado"],["Ya no se puede deshacer: hubo cambios después.","Can't undo anymore: things changed afterwards.","Não dá mais para desfazer: houve mudanças depois."],["✍ Agregar tiempo","✍ Add time","✍ Adicionar tempo"],["Agregar","Add","Adicionar"],["Categoría recuperada.","Category restored.","Categoria recuperada."],
+["Hacen falta al menos 2 solves para graficar.","At least 2 solves are needed to draw a chart.","São necessários pelo menos 2 solves para o gráfico."],["Deshacer","Undo","Desfazer"],["Fijar objetivo","Set a target","Definir meta"],["🎯 Fijar objetivo","🎯 Set a target","🎯 Definir meta"],["Objetivo","Target","Meta"],["Rango posible:","Possible range:","Faixa possível:"],["Escribí un promedio dentro de ese rango y te digo qué tiempo necesitás en la última para quedar por debajo.","Type an average inside that range and I'll tell you what time you need on the last solve to stay below it.","Digite uma média dentro dessa faixa e eu digo que tempo você precisa na última para ficar abaixo."],["Fijar","Set","Definir"],["Tiene que estar dentro del rango posible.","It has to be inside the possible range.","Tem que estar dentro da faixa possível."],["Hacé la última en","Do the last one in","Faça a última em"],["o menos","or less","ou menos"],["Asegurado con cualquier tiempo (menos DNF)","Guaranteed with any time (except DNF)","Garantido com qualquer tempo (exceto DNF)"],["Ya no es posible llegar a ese objetivo","That target is no longer reachable","Essa meta não é mais alcançável"],["Solve borrado","Solve deleted","Solve apagado"],["Ya no se puede deshacer: hubo cambios después.","Can't undo anymore: things changed afterwards.","Não dá mais para desfazer: houve mudanças depois."],["✍ Agregar tiempo","✍ Add time","✍ Adicionar tempo"],["Agregar","Add","Adicionar"],["Categoría recuperada.","Category restored.","Categoria recuperada."],
 ["Subir CSV de tiempos","Upload times CSV","Enviar CSV de tempos"],["Subir CSV de todas las categorías","Upload CSV of all categories","Enviar CSV de todas as categorias"],["+ Agregar","+ Add","+ Adicionar"],
 ["Podés agregar varios puzzles (por ejemplo 2x2, 3x3, 4x4): cada solve te da una mezcla de cada uno, con flechitas para pasar de una a otra. Si no agregás ninguno, la categoría no usa mezclas.","You can add several puzzles (for example 2x2, 3x3, 4x4): each solve gives you one scramble for each, with arrows to switch between them. If you add none, the category uses no scrambles.","Você pode adicionar vários puzzles (por exemplo 2x2, 3x3, 4x4): cada solve dá um embaralhamento de cada um, com setas para alternar. Se não adicionar nenhum, a categoria não usa embaralhamentos."],
 ["No se pudo leer el CSV (tiene que ser el que se descarga desde acá).","Couldn't read the CSV (it must be the one downloaded from here).","Não foi possível ler o CSV (precisa ser o baixado daqui)."],
@@ -2296,6 +2296,7 @@ try { if (localStorage.getItem("squareq_pc_open") === "1") pcOpen(true); } catch
   ];
   // Reglas para textos con números o nombres adentro: [regex, en, pt]
   const RULES = [
+[/^Resolución (\d+) · formatos:/,"Solve $1 · formats:","Resolução $1 · formatos:"],[/¡PB single!/,"PB single!","PB single!"],[/¡Récord de (.+)!/,"New record: $1!","Novo recorde: $1!"],
 [/^Resolución (\d+) de (\d+) · formatos:/,"Solve $1 of $2 · formats:","Resolução $1 de $2 · formatos:"],[/\(con \+2\)/,"(with +2)","(com +2)"],
 [/^Categoría «(.+)» borrada$/,"Category “$1” deleted","Categoria «$1» apagada"],
 [/^(\d+) tiempos agregados · (\d+) repetidos omitidos · (\d+) filas inválidas( · (\d+) categorías nuevas)?$/,"$1 times added · $2 duplicates skipped · $3 invalid rows$4","$1 tempos adicionados · $2 repetidos ignorados · $3 linhas inválidas$4"],[/ · (\d+) categorías nuevas/," · $1 new categories"," · $1 novas categorias"],
@@ -3016,7 +3017,7 @@ function renderRec() {
   const f = x => x === null || x === undefined ? "—" : fmt(x), dt = x => new Date(x.date).toLocaleString();
   const items = [["PB single", f(pbS ? eff(pbS) : null), pbS ? "PB single: " + fmt(eff(pbS)) + " · " + dt(pbS) + (pbS.comment ? "\nComentario: " + pbS.comment : "") : "", ""]];
   if (R.mode === "avg") { const k = R.kind + R.n, b = offBest(id, k, null); items.push(["Récord " + k, f(b ? b.ms : null), b ? "Récord " + k + ": " + fmt(b.ms) + " · " + new Date(b.date).toLocaleString() : "", ""]); }
-  else [["mo3", 3, "mo"], ["ao5", 5, "ao"], ["ao12", 12, "ao"], ["ao50", 50, "ao"], ["ao100", 100, "ao"]].forEach(([k, n, kind]) => {
+  else [["mo3", 3, "mo"], ["ao5", 5, "ao"], ["ao12", 12, "ao"], ["ao50", 50, "ao"], ["ao100", 100, "ao"]].concat(S.length >= 1000 ? [["ao1000", 1000, "ao"]] : []).forEach(([k, n, kind]) => {
     const cu = S.length >= n ? avgOf(S.slice(-n), kind) : null;
     items.push([k, cu === null ? "—" : fmtAvg(cu), "", "", k + "|" + kind + "|" + n]);   // el PB se calcula al tocar: mejor de cualquier grupo de n solves consecutivas
   });
@@ -3419,6 +3420,26 @@ function peekInfo() {
   }
   return { key, best, worst, pb, need };
 }
+/* Objetivo: qué tiempo necesitás en la última para que el promedio quede por debajo de lo que escribiste. Devuelve null (imposible), "any" (asegurado) o los ms máximos. */
+function targetNeed(tg) {
+  const kind = R.kind, below = t => avgOf([...R.sess, { ms: t }], kind) < tg;
+  if (!below(0)) return null;
+  if (avgOf([...R.sess, { dnf: true }], kind) < tg || below(36e5)) return "any";
+  let lo = 0, hi = 36e5; while (hi - lo > 1) { const mid = Math.floor((lo + hi) / 2); if (below(mid)) lo = mid; else hi = mid; }
+  return Math.floor(lo / 10) * 10;
+}
+function openTarget() {
+  if (!R.open || R.mode !== "avg" || R.sess.length !== R.n - 1 || R.phase === "running") return;
+  const k = peekInfo(), w = $("tmDlg"); w.classList.remove("hidden");
+  w.querySelector(".tmbox").innerHTML = `<h3>Fijar objetivo</h3><div class="meta"><span>Rango posible:</span> <b>${fmtAvg(k.best)}</b> – <b>${fmtAvg(k.worst)}</b></div><div class="meta">Escribí un promedio dentro de ese rango y te digo qué tiempo necesitás en la última para quedar por debajo.</div><input id="aT" autocomplete="off" placeholder="12.34"><div class="meta" id="aErr" style="color:var(--warn)"></div><div class="row"><button id="aX">Cancelar</button><span style="flex:1"></span><button class="main" id="aOk">Fijar</button></div>`;
+  const close = () => w.classList.add("hidden"), go = () => {
+    const ms = parseTime($("aT").value); if (ms === null) { $("aErr").textContent = "Tiempo inválido. Usá 12.34 o 1:02.34."; return; }
+    if (!(ms > k.best) || ms > k.worst) { $("aErr").textContent = "Tiene que estar dentro del rango posible."; return; }
+    R.target = ms; close(); updPeek();
+  };
+  $("aX").onclick = close; $("aOk").onclick = go; $("aT").onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); go(); } };
+  $("aT").focus();
+}
 function updPeek() {
   const btn = $("rmPeek"), box = $("rmPeekBox"), last = R.open && R.mode === "avg" && R.n >= 2 && R.sess.length === R.n - 1;
   btn.classList.toggle("hidden", !last); btn.textContent = R.peek ? "🙈 Ocultar mejor/peor" : "👁 Ver mejor/peor posible";
@@ -3427,10 +3448,16 @@ function updPeek() {
   let h = row("Mejor posible", fmtAvg(k.best)) + row("Peor posible", fmtAvg(k.worst));
   if (k.need === "any") h += `<div class="pk2"><span>PB asegurado con cualquier tiempo (menos DNF)</span></div>`;
   else if (k.need !== null) h += `<div class="pk2"><span>Para batir tu PB</span> <b>${k.key} ${fmtAvg(k.pb)}</b>: <span>hacé la última en menos de</span> <b>${fmt(k.need)}</b></div>`;
+  if (R.target) {
+    const r = targetNeed(R.target);
+    h += `<div class="pk2"><span>Objetivo</span> <b>${k.key} &lt; ${fmt(R.target)}</b><button id="pkTg" class="pkb">✎</button><button id="pkTgX" class="pkb">✕</button><br>` +
+      (r === null ? `<span>Ya no es posible llegar a ese objetivo</span>` : r === "any" ? `<span>Asegurado con cualquier tiempo (menos DNF)</span>` : `<span>Hacé la última en</span> <b>${fmt(r)}</b> <span>o menos</span>`) + `</div>`;
+  } else h += `<div class="pk2"><button id="pkTg" class="pkb" style="margin-left:0">🎯 Fijar objetivo</button></div>`;
   box.innerHTML = h; box.classList.remove("hidden");
 }
+$("rmPeekBox").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.id === "pkTg") openTarget(); else if (b.id === "pkTgX") { R.target = null; updPeek(); } };
 $("rmPeek").onclick = e => { R.peek = !R.peek; e.currentTarget.blur(); updPeek(); };
-const updProg = () => { $("rmAdd").classList.toggle("hidden", !(R.mode === "avg" && R.sess.length < R.n)); $("rmProg").textContent = R.mode === "avg" ? `${R.sess.length}/${R.n}` : `${solvesOf(R.cat.id).length} solves`; if (R.sess.length !== R.n - 1) R.peek = false; updPeek(); };
+const updProg = () => { $("rmAdd").classList.toggle("hidden", !(R.mode !== "avg" || R.sess.length < R.n)); $("rmProg").textContent = R.mode === "avg" ? `${R.sess.length}/${R.n}` : `${solvesOf(R.cat.id).length} solves`; if (R.sess.length !== R.n - 1) { R.peek = false; R.target = null; } updPeek(); };
 function tick() { if (R.phase === "running") { setTime(fmt(Math.floor(performance.now() - R.t0)), "run"); R.raf = requestAnimationFrame(tick); } }
 function boxIdle() { const b = $("rmIbox"); b.className = "tmibox"; b.textContent = "⏱ Tiempo de inspección · tocá para iniciar"; b.classList.toggle("hidden", !R.inspOn); }
 function inspStart() {
@@ -3455,6 +3482,10 @@ function finish(ms, manual) {
   const s = { id: uid(), ms: Math.round(ms), plus: R.pen, dnf: R.dnf, date: Date.now(), scramble: R.scr, comment: R.pend || "" }; if (manual) s.manual = true; R.pend = ""; S.push(s); save();
   R.sess.push(s); R.last = s; R.phase = "idle"; R.cool = performance.now() + 450; R.pen = 0; R.dnf = false;
   R.pbMsg = !s.dnf && prev.length && eff(s) < Math.min(...prev) ? "🎉 ¡PB single!" : "";
+  if (R.mode !== "avg") {   /* en Single cuenta cualquier grupo de n solves seguidas: avisa si la que acabás de hacer cierra el mejor */
+    const ks = [["mo3", 3, "mo"], ["ao5", 5, "ao"], ["ao12", 12, "ao"], ["ao50", 50, "ao"], ["ao100", 100, "ao"], ["ao1000", 1000, "ao"]].filter(([k, n, kind]) => { if (S.length < n) return false; const b = windowsBest(S, kind, n); return !!b && b.end === S.length - 1; }).map(x => x[0]);
+    if (ks.length) R.pbMsg = [R.pbMsg, `🎉 ¡Récord de ${ks.join(", ")}!`].filter(Boolean).join(" · ");
+  }
   showLast(); updProg(); cmtSync();
   if (R.mode === "avg" && R.sess.length >= R.n) showResult(); else { newScr(); $("rmMsg").textContent = [note, R.pbMsg].filter(Boolean).join(" · "); }
   renderSide(); renderRec();
@@ -3506,9 +3537,9 @@ function parseEntry(t) {
 }
 /* Solo se escribe un tiempo después de tocar el botón: así nunca hay un campo abierto que se "coma" las teclas del timer. */
 function openAddTime() {
-  if (!R.open || R.mode !== "avg" || R.phase === "running" || R.sess.length >= R.n) return;
+  if (!R.open || R.phase === "running" || (R.mode === "avg" && R.sess.length >= R.n)) return;
   inspStop(); const w = $("tmDlg"); w.classList.remove("hidden");
-  w.querySelector(".tmbox").innerHTML = `<h3>Agregar tiempo</h3><div class="meta">Resolución ${R.sess.length + 1} de ${R.n} · formatos: 12.34 · 1:02.34 · 12.34+ (con +2) · DNF</div><input id="aT" autocomplete="off" placeholder="12.34"><div class="meta" id="aErr" style="color:var(--warn)"></div><div class="row"><button id="aX">Cancelar</button><span style="flex:1"></span><button class="main" id="aOk">Agregar</button></div>`;
+  w.querySelector(".tmbox").innerHTML = `<h3>Agregar tiempo</h3><div class="meta">Resolución ${R.sess.length + 1}${R.mode === "avg" ? ` de ${R.n}` : ""} · formatos: 12.34 · 1:02.34 · 12.34+ (con +2) · DNF</div><input id="aT" autocomplete="off" placeholder="12.34"><div class="meta" id="aErr" style="color:var(--warn)"></div><div class="row"><button id="aX">Cancelar</button><span style="flex:1"></span><button class="main" id="aOk">Agregar</button></div>`;
   const close = () => w.classList.add("hidden"), go = () => { const e = parseEntry($("aT").value); if (!e) { $("aErr").textContent = "Tiempo inválido. Usá 12.34 o 1:02.34."; return; } close(); R.pen = e.plus; R.dnf = e.dnf; finish(e.ms, true); };
   $("aX").onclick = close; $("aOk").onclick = go; $("aT").onkeydown = ev => { if (ev.key === "Enter") { ev.preventDefault(); go(); } };
   $("aT").focus();
