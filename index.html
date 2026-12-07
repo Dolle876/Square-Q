@@ -45,7 +45,7 @@
    Los datos grandes (algoritmos con fotos, timer y timer fragmentado) viven en IndexedDB (cientos de MB en vez de ~5 MB de localStorage).
    Mientras sean chicos se guarda además una copia en localStorage como respaldo. Si IndexedDB no está disponible, todo sigue como antes. */
 (function () {
-  var BIG = /^(practicador_algs_v1|squareq_timer_v1|squareq_split_v1)$/, OWN = /^(squareq_|sqrace_|practicador_)/, MIRROR_MAX = 1200000;
+  var BIG = /^(practicador_algs_v1|squareq_timer_v1|squareq_split_v1|squareq_trash_v1)$/, OWN = /^(squareq_|sqrace_|practicador_)/, MIRROR_MAX = 1200000;
   var LS = null, P = window.Storage && Storage.prototype; try { LS = window.localStorage; } catch (e) {}
   var apps = [], started = false;
   function runApps() { if (started) return; started = true; apps.forEach(function (s) { var n = document.createElement("script"); n.textContent = s.textContent; document.body.appendChild(n); }); }
@@ -550,12 +550,111 @@
   .pctog{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:flex;gap:8px;align-items:center;width:100%;text-align:left}
   .pctog:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   #pcBody{max-height:380px;overflow:auto}
+
+  /* Accesibilidad global y papelera */
+  html{font-size:calc(16px*var(--sq-fs,1))}
+  body{font-size:1rem}
+  html[data-font=legible] body,html[data-font=legible] button,html[data-font=legible] input,html[data-font=legible] textarea,html[data-font=legible] select{font-family:Verdana,Tahoma,"Trebuchet MS",sans-serif}
+  html[data-font=serif] body,html[data-font=serif] button,html[data-font=serif] input,html[data-font=serif] textarea,html[data-font=serif] select{font-family:Georgia,"Times New Roman",serif}
+  html[data-font=mono] body,html[data-font=mono] button,html[data-font=mono] input,html[data-font=mono] textarea,html[data-font=mono] select{font-family:ui-monospace,Menlo,Consolas,monospace}
+  html.sq-sp body{line-height:1.85;letter-spacing:.04em;word-spacing:.12em}
+  html.sq-rm *,html.sq-rm *::before,html.sq-rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  html.sq-hc .meta,html.sq-hc .sub,html.sq-hc .d{color:var(--ink)!important;opacity:1!important}
+  html.sq-hc .panel,html.sq-hc button,html.sq-hc input,html.sq-hc textarea,html.sq-hc select,html.sq-hc .sqcard,html.sq-hc .sqmenu{border-color:var(--ink)!important}
+  html.sq-hc :focus-visible{outline:3px solid var(--ink)!important;outline-offset:2px}
+  .scr{font-size:calc(clamp(1.35rem,3.2vw,1.9rem)*var(--sq-alg,1))}
+  .tmscr{font-size:calc(clamp(1rem,2.6vw,1.5rem)*var(--sq-alg,1))}
+  .tmscr.long{font-size:calc(clamp(.82rem,2.2vw,1.1rem)*var(--sq-alg,1))}
+  #a11yBtn b{font-size:1rem;letter-spacing:-.02em}
+  #a11yMenu{min-width:260px;padding:12px;right:0}
+  #a11yMenu .row{flex-wrap:wrap}
+  .sqtrash{display:flex;justify-content:flex-end;margin:10px 4px 0}
+  #trashLink{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#1b1f22;color:#e8ece9;border:1px solid var(--line);box-shadow:0 3px 8px rgba(0,0,0,.28)}
+  #trashLink svg{width:28px;height:28px}
+  #trashLink:hover,#trashLink:focus-visible{background:#2a3136}
+  #trashLink .sqbadge{top:-7px;right:-7px}
+  #trashLink .sqbadge:empty{display:none}
+  #a11yMenu button{display:inline-block;width:auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+  #a11yMenu button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+  #a11yMenu .row{gap:6px}
+  #a11yMenu label.row{display:flex;gap:8px;align-items:center}
+  html.lr-view #toast{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px));max-width:92vw}
+
+  /* Hoy te toca */
+  .sqtoday{flex:1 1 100%;border-top:1px solid var(--line);padding-top:12px;min-width:0}
+  .sqtoday h3{margin:0 0 6px;font-size:1rem}
+  .sqt-it{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;margin-top:6px;background:var(--bg)}
+  .sqt-it.warn{border-color:var(--warn)}
+  .sqt-it.done .sqt-main b{text-decoration:line-through;opacity:.65}
+  .sqt-ck{flex:none;width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;display:grid;place-items:center;font-weight:700}
+  .sqt-it.done .sqt-ck{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .sqt-main{flex:1 1 auto;min-width:0;text-align:left;background:none;border:0;box-shadow:none;padding:2px 0;color:inherit;font:inherit;cursor:pointer;display:block}
+  .sqt-main b{display:block;overflow-wrap:anywhere}
+  .sqt-main .meta{display:block}
+  .sqt-bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px}
+  .sqt-bar i{display:block;height:100%;background:var(--accent)}
+  .sqt-act{display:flex;gap:6px;flex:none}
+  @media(max-width:400px){.sqt-it{flex-wrap:wrap}.sqt-main{flex:1 1 calc(100% - 50px)}.sqt-act{width:100%;justify-content:flex-end}}
+  .sqcard{position:relative}
+  .sqbadge{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--warn);color:#fff;font-size:.75rem;font-weight:700;display:grid;place-items:center}
+
+  /* encabezado en pantallas angostas o con letra grande: que no se salga el botón de accesibilidad */
+  .sqhead{flex-wrap:wrap;row-gap:6px}
+  .sqbrand{min-width:0}
+  #a11yMenu{max-width:calc(100vw - 24px)}
+
+  /* diálogo de elección (Aprender / entrenador) */
+  .sqask{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px}
+  .sqask>div{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+  .sqask p{margin:0 0 4px;font-weight:600;overflow-wrap:anywhere}
+  .sqask button{width:100%;min-height:44px;text-align:center}
+
+  /* Aprender métodos */
+  #viewLearn .lr-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
+  #viewLearn .lr-bar i{display:block;height:100%;background:var(--accent)}
+  #viewLearn .row .grow,#viewLearn .lr-tag .grow{flex:1 1 140px;min-width:0}
+  #viewLearn .lr-tag{display:flex;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  #viewLearn h3{margin:0 0 4px}
+  #viewLearn label.row{margin-top:6px}
+  #viewLearn .lr-chip{display:inline-block;padding:1px 10px;border:1px solid var(--line);border-radius:99px;font-size:.8rem;color:var(--muted)}
+  #viewLearn .lr-big{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:calc(clamp(1.5rem,6.5vw,2.4rem)*var(--sq-alg,1));line-height:1.5;word-spacing:.15em;overflow-wrap:anywhere;margin:10px 0 4px}
+  #viewLearn .lr-gen{font-size:.9rem;color:var(--muted);margin-top:8px}
+  #viewLearn .lr-pits{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0}
+  #viewLearn .lr-pit{position:relative;padding:6px 6px 2px;border-radius:3px 3px 14px 3px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  #viewLearn .lr-pit textarea{display:block;width:100%;min-height:84px;background:transparent;border:0;color:#222;font:inherit;font-size:.92rem;resize:vertical;padding:4px 18px 4px 4px}
+  #viewLearn .lr-pit textarea::placeholder{color:#555}
+  #viewLearn .lr-pit .lr-x{position:absolute;top:0;right:0;padding:0 7px;border:0;background:transparent;color:#222;font-size:1.1rem}
+  #viewLearn .c0{background:#fff176}#viewLearn .c1{background:#f8a5c2}#viewLearn .c2{background:#a5e8a0}#viewLearn .c3{background:#9fd3ff}
+  #viewLearn .lr-sw{width:34px;height:34px;padding:0;border-radius:4px;color:#222;font-weight:700;border:1px solid rgba(0,0,0,.25)}
+  #viewLearn .lr-f{display:block;margin-top:10px}
+  #viewLearn .lr-f input:not([type=checkbox]):not([type=radio]),#viewLearn .lr-f textarea{display:block;width:100%;margin-top:2px;font:inherit}
+  #viewLearn .lr-f textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  #viewLearn .lr-day{border-top:1px solid var(--line);padding:8px 0}
+  #viewLearn .lr-day summary{cursor:pointer}
+
+  /* hoja para imprimir (solo se ve al imprimir) */
+  #lrPrint{display:none}
+  @media print{
+    body>*:not(#lrPrint){display:none!important}
+    html,body{background:#fff!important;color:#000!important}
+    #lrPrint{display:block;font:11pt/1.35 system-ui,sans-serif;color:#000}
+    #lrPrint *{color:#000!important;background:transparent!important}
+    #lrPrint h1{font-size:18pt;margin:0 0 2pt} #lrPrint h2{font-size:13pt;margin:14pt 0 4pt;break-after:avoid}
+    #lrPrint .lr-pmeta{font-size:9pt;margin-bottom:6pt}
+    #lrPrint table{width:100%;border-collapse:collapse} #lrPrint tr{break-inside:avoid}
+    #lrPrint th,#lrPrint td{border:1px solid #777;padding:3pt 5pt;vertical-align:top;text-align:left;font-size:10pt}
+    #lrPrint td img{display:block;max-width:4.4cm;max-height:3.8cm;object-fit:contain;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #lrPrint td.m{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;word-spacing:.12em}
+  }
+  #viewLearn button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+  #viewLearn select,#viewLearn input[type=text],#viewLearn input:not([type]){max-width:100%}
 </style>
 </head>
 <body>
 <header class="sqhead home">
   <a class="sqbrand" href="#" data-go="home"><svg viewBox="0 0 64 64" role="img" aria-label="Square-Q"><rect x="2" y="2" width="60" height="60" rx="11" fill="#1b1f22"/><rect x="8.0" y="8.0" width="14" height="14" rx="3.5" fill="#3cc24a"/><rect x="24.5" y="8.0" width="14" height="14" rx="3.5" fill="#3d6fe0"/><rect x="41.0" y="8.0" width="14" height="14" rx="3.5" fill="#3cc24a"/><rect x="8.0" y="24.5" width="14" height="14" rx="3.5" fill="#3d6fe0"/><rect x="24.5" y="24.5" width="14" height="14" rx="3.5" fill="#3cc24a"/><rect x="41.0" y="24.5" width="14" height="14" rx="3.5" fill="#3d6fe0"/><rect x="8.0" y="41.0" width="14" height="14" rx="3.5" fill="#3cc24a"/><rect x="24.5" y="41.0" width="14" height="14" rx="3.5" fill="#3d6fe0"/><rect x="41.0" y="41.0" width="14" height="14" rx="3.5" fill="#3cc24a"/></svg><b>Square-Q</b></a>
   <div class="sqlang"><button id="langBtn" aria-haspopup="true" aria-expanded="false" aria-label="Idioma"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg><span id="curFlag"></span></button><div class="sqmenu hidden" id="langMenu" role="menu"></div></div>
+  <div class="sqlang"><button id="a11yBtn" aria-haspopup="true" aria-expanded="false" aria-label="Accesibilidad"><b>Aa</b></button><div class="sqmenu hidden" id="a11yMenu"></div></div>
 </header>
 <main id="viewDojo" class="hidden">
   <!-- TUTORIAL (solo sin carpetas) -->
@@ -758,13 +857,16 @@
       </svg>
     <div><h2 data-i="hello"></h2><p data-i="bubble"></p></div>
     <div class="sqstrip" id="sqStrip"></div><div class="sqstreak" id="sqStreak"></div>
+    <div class="sqtoday hidden" id="todayBox" aria-live="polite"></div>
   </section>
   <div class="sqgrid">
     <a class="sqcard" href="#timer" data-go="timer"><span class="sqtile"><svg viewBox="0 0 84 84" width="100%" height="100%" fill="none" stroke="#e8ece9" stroke-width="5" stroke-linecap="round"><circle cx="42" cy="47" r="26"/><path d="M42 47V30M34 12h16M42 12v9"/><path d="M42 47l11 8" stroke="#4cc2a5"/></svg></span><b data-i="t2"></b><span class="d" data-i="d2"></span></a>
+    <a class="sqcard" href="#learn" data-go="learn"><span class="sqtile"><svg viewBox="0 0 84 84" width="100%" height="100%" fill="none" stroke="#e8ece9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M42 24c-8-6-20-7-30-4v38c10-3 22-2 30 4 8-6 20-7 30-4V20c-10-3-22-2-30 4z"/><path d="M42 24v38" stroke="#4cc2a5"/></svg></span><b data-i="t5"></b><span class="d" data-i="d5"></span></a>
     <a class="sqcard" href="#dojo" data-go="dojo"><span class="sqtile"><svg viewBox="0 0 84 84" width="100%" height="100%" role="img" aria-label="Sune"><rect x="51" y="51" width="17.5" height="17.5" rx="2.5" fill="#5d6866" stroke="#1b1f22" stroke-width="1"/><rect x="32" y="13" width="17.5" height="17.5" rx="2.5" fill="#f2c200" stroke="#1b1f22" stroke-width="1"/><rect x="51" y="13" width="17.5" height="17.5" rx="2.5" fill="#5d6866" stroke="#1b1f22" stroke-width="1"/><rect x="51" y="32" width="17.5" height="17.5" rx="2.5" fill="#f2c200" stroke="#1b1f22" stroke-width="1"/><rect x="32" y="32" width="17.5" height="17.5" rx="2.5" fill="#f2c200" stroke="#1b1f22" stroke-width="1"/><rect x="32" y="51" width="17.5" height="17.5" rx="2.5" fill="#f2c200" stroke="#1b1f22" stroke-width="1"/><rect x="13" y="51" width="17.5" height="17.5" rx="2.5" fill="#f2c200" stroke="#1b1f22" stroke-width="1"/><rect x="13" y="32" width="17.5" height="17.5" rx="2.5" fill="#f2c200" stroke="#1b1f22" stroke-width="1"/><rect x="13" y="13" width="17.5" height="17.5" rx="2.5" fill="#5d6866" stroke="#1b1f22" stroke-width="1"/><rect x="51" y="71" width="17.5" height="6" rx="1.5" fill="#f2c200" stroke="#1b1f22" stroke-width=".8"/><rect x="71" y="51" width="6" height="17.5" rx="1.5" fill="#5d6866" stroke="#1b1f22" stroke-width=".8"/><rect x="32" y="6" width="17.5" height="6" rx="1.5" fill="#5d6866" stroke="#1b1f22" stroke-width=".8"/><rect x="51" y="6" width="17.5" height="6" rx="1.5" fill="#5d6866" stroke="#1b1f22" stroke-width=".8"/><rect x="71" y="13" width="6" height="17.5" rx="1.5" fill="#f2c200" stroke="#1b1f22" stroke-width=".8"/><rect x="71" y="32" width="6" height="17.5" rx="1.5" fill="#5d6866" stroke="#1b1f22" stroke-width=".8"/><rect x="32" y="71" width="17.5" height="6" rx="1.5" fill="#5d6866" stroke="#1b1f22" stroke-width=".8"/><rect x="6" y="51" width="6" height="17.5" rx="1.5" fill="#5d6866" stroke="#1b1f22" stroke-width=".8"/><rect x="13" y="71" width="17.5" height="6" rx="1.5" fill="#5d6866" stroke="#1b1f22" stroke-width=".8"/><rect x="6" y="32" width="6" height="17.5" rx="1.5" fill="#5d6866" stroke="#1b1f22" stroke-width=".8"/><rect x="13" y="6" width="17.5" height="6" rx="1.5" fill="#f2c200" stroke="#1b1f22" stroke-width=".8"/><rect x="6" y="13" width="6" height="17.5" rx="1.5" fill="#5d6866" stroke="#1b1f22" stroke-width=".8"/></svg></span><b data-i="t1"></b><span class="d" data-i="d1"></span></a>
     <a class="sqcard" href="#split" data-go="split"><span class="sqtile"><svg viewBox="0 0 84 84" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-width="9"><path d="M12 30h14" stroke="#4cc2a5"/><path d="M32 30h12" stroke="#5aa9f0"/><path d="M50 30h10" stroke="#f08a4b"/><path d="M66 30h6" stroke="#a78bfa"/><path d="M12 54h60" stroke="#e8ece9" stroke-width="5" opacity=".6"/></svg></span><b data-i="t3"></b><span class="d" data-i="d3"></span></a>
     <a class="sqcard" href="#vs" data-go="vs"><span class="sqtile"><svg viewBox="0 0 84 84" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="22" width="30" height="40" rx="6" stroke="#4cc2a5" stroke-width="4"/><rect x="49" y="22" width="30" height="40" rx="6" stroke="#5aa9f0" stroke-width="4"/><text x="42" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="#e8ece9" stroke="none">VS</text><text x="20" y="48" text-anchor="middle" font-size="11" fill="#4cc2a5" stroke="none">9.8</text><text x="64" y="48" text-anchor="middle" font-size="11" fill="#5aa9f0" stroke="none">10.2</text></svg></span><b data-i="t4"></b><span class="d" data-i="d4"></span></a>
   </div>
+  <div class="sqtrash"><a id="trashLink" href="#trash" data-go="trash" aria-label="Papelera" title="Papelera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span class="sqbadge"></span></a></div>
   <section class="sqsp" style="border-style:solid;margin-top:12px">
     <div><div class="meta" data-i="bkN"></div><div class="meta" id="sqBkMsg"></div><div class="meta" id="sqUse"></div><div class="meta hidden" id="sqSnapInfo"></div></div>
     <div class="row"><button id="sqBkDown" data-i="bkD"></button><button id="sqBkLoad" data-i="bkL"></button><button id="sqApp" class="main" data-i="inst"></button><button id="sqSnapBtn" class="hidden" data-i="snapB"></button>
@@ -849,6 +951,9 @@
 
 
 
+<main id="viewLearn" class="hidden"></main>
+<main id="viewTrash" class="hidden"></main>
+
 <div id="toast" class="toast hidden" role="status"><span id="toastTxt"></span><button class="small" id="toastUndo">Deshacer</button></div>
 
 <div id="tmDlg" class="tmov hidden"><div class="tmbox"></div></div>
@@ -876,6 +981,188 @@
     <div class="meta" id="themeName"></div>
   </section>
 </div>
+<script type="text/sq-app">
+/* Square-Q · Papelera y accesibilidad (globales: las usan todas las apps) */
+(function () {
+"use strict";
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const lg = () => window.sqLangNow || "es";
+
+/* =============== PAPELERA =============== */
+const KEY = "squareq_trash_v1", MS = 10 * 864e5, H = {};
+let T = null, ui = { msg: "", arm: "" };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function load() {
+  if (T) return T; T = { items: [] };
+  try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && Array.isArray(j.items)) T = j; } catch (e) { if (window.sqRescue) window.sqRescue(KEY); }
+  const n = Date.now(); T.items = T.items.filter(x => x && n - x.ts < MS); return T;
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (e) {} };
+function purge() { load(); const n = Date.now(), b = T.items.length; T.items = T.items.filter(x => n - x.ts < MS); if (b !== T.items.length) save(); }
+window.sqTrash = {
+  add(type, name, data, extra) { load(); const it = Object.assign({ id: uid(), type, name: String(name || ""), ts: Date.now(), data: JSON.parse(JSON.stringify(data == null ? {} : data)) }, extra || {}); T.items.unshift(it); save(); link(); return it.id; },
+  drop(id) { load(); const n = T.items.length; T.items = T.items.filter(x => x.id !== id); if (T.items.length !== n) save(); link(); },
+  reg(type, fn) { H[type] = fn; },
+  count() { return load().items.length; }
+};
+const TX = {
+  es: { t: "Papelera", sub: "Todo lo que eliminás queda acá 10 días: podés restaurarlo con sus datos.", home: "← Inicio", empty: "La papelera está vacía.", restore: "Restaurar", forever: "Eliminar para siempre", sure: "¿Seguro?", clear: "Vaciar papelera", ok: "✔ Restaurado", fail: "No se pudo restaurar.", exists: "Ya existe: no hace falta restaurarlo.",
+    needFolder: n => `Primero restaurá la carpeta «${n}».`, needCat: n => `Primero restaurá la categoría «${n}».`, needMethod: n => `Primero restaurá el método «${n}».`, needCase: n => `El caso ya no existe en «${n}».`,
+    left: d => d <= 1 ? "se borra hoy o mañana" : `se borra en ${d} días`, ago: (m) => m < 60 ? `hace ${Math.max(1, m)} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`,
+    ty: { learnFolder: "Método (solo Aprender)", folder: "Carpeta / método", cases: "Casos", caseTimes: "Tiempos de un caso", history: "Historial del entrenador", solve: "Tiempo del timer", cat: "Categoría del timer", splitMethod: "Método del split", splitSolves: "Tiempos del split" },
+    nn: { caso: ["caso", "casos"], tiempo: ["tiempo", "tiempos"], ronda: ["ronda", "rondas"] }, link: n => "Papelera" + (n ? ` (${n})` : "") },
+  en: { t: "Trash", sub: "Everything you delete stays here for 10 days: you can restore it with its data.", home: "← Home", empty: "The trash is empty.", restore: "Restore", forever: "Delete forever", sure: "Sure?", clear: "Empty trash", ok: "✔ Restored", fail: "Could not restore it.", exists: "It already exists: no need to restore it.",
+    needFolder: n => `Restore the folder “${n}” first.`, needCat: n => `Restore the category “${n}” first.`, needMethod: n => `Restore the method “${n}” first.`, needCase: n => `The case no longer exists in “${n}”.`,
+    left: d => d <= 1 ? "deleted today or tomorrow" : `deleted in ${d} days`, ago: m => m < 60 ? `${Math.max(1, m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`,
+    ty: { learnFolder: "Method (Learn only)", folder: "Folder / method", cases: "Cases", caseTimes: "A case's times", history: "Trainer history", solve: "Timer solve", cat: "Timer category", splitMethod: "Split method", splitSolves: "Split solves" },
+    nn: { caso: ["case", "cases"], tiempo: ["time", "times"], ronda: ["round", "rounds"] }, link: n => "Trash" + (n ? ` (${n})` : "") },
+  pt: { t: "Lixeira", sub: "Tudo o que você exclui fica aqui por 10 dias: dá para restaurar com seus dados.", home: "← Início", empty: "A lixeira está vazia.", restore: "Restaurar", forever: "Excluir para sempre", sure: "Tem certeza?", clear: "Esvaziar lixeira", ok: "✔ Restaurado", fail: "Não foi possível restaurar.", exists: "Já existe: não precisa restaurar.",
+    needFolder: n => `Restaure primeiro a pasta «${n}».`, needCat: n => `Restaure primeiro a categoria «${n}».`, needMethod: n => `Restaure primeiro o método «${n}».`, needCase: n => `O caso já não existe em «${n}».`,
+    left: d => d <= 1 ? "apagado hoje ou amanhã" : `apagado em ${d} dias`, ago: m => m < 60 ? `há ${Math.max(1, m)} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`,
+    ty: { learnFolder: "Método (só Aprender)", folder: "Pasta / método", cases: "Casos", caseTimes: "Tempos de um caso", history: "Histórico do treinador", solve: "Tempo do timer", cat: "Categoria do timer", splitMethod: "Método do split", splitSolves: "Tempos do split" },
+    nn: { caso: ["caso", "casos"], tiempo: ["tempo", "tempos"], ronda: ["rodada", "rodadas"] }, link: n => "Lixeira" + (n ? ` (${n})` : "") }
+};
+const tt = () => TX[lg()] || TX.es, pl = (k, n) => `${n} ${tt().nn[k][n === 1 ? 0 : 1]}`;
+const ICON = { learnFolder: "📖", folder: "📁", cases: "🧩", caseTimes: "⏱", history: "📜", solve: "⏱", cat: "🗂", splitMethod: "✂️", splitSolves: "⏱" };
+function detail(it) {
+  const n = it.n | 0, c = it.ctx || "";
+  const v = { folder: pl("caso", n), learnFolder: pl("caso", n), cases: [pl("caso", n), c], caseTimes: [pl("tiempo", n), c], history: [pl("ronda", n), c], solve: [c], cat: pl("tiempo", n), splitMethod: pl("tiempo", n), splitSolves: [pl("tiempo", n), c] }[it.type];
+  return Array.isArray(v) ? v.filter(Boolean).join(" · ") : (v || "");
+}
+function link() { const a = $("trashLink"); if (!a) return; const n = load().items.length, t = tt().link(n); a.title = t; a.setAttribute("aria-label", t); const b = a.querySelector(".sqbadge"); if (b) b.textContent = n ? String(n) : ""; }
+function msg(t) { ui.msg = t; }
+function restore(it) {
+  const fn = H[it.type]; let r; try { r = fn ? fn(it, T.items) : { ok: false, why: "fail" }; } catch (e) { console.error(e); r = { ok: false, why: "fail" }; }
+  if (r && r.ok) { T.items = T.items.filter(x => x.id !== it.id); save(); msg(tt().ok + " · " + it.name); }
+  else { const w = r && r.why, f = tt()[w]; msg(typeof f === "function" ? f(r.ref || "") : f || tt().fail); }
+  ui.arm = ""; render(); link();
+}
+function render() {
+  const R = $("viewTrash"); if (!R) return; R.textContent = ""; purge(); const x = tt();
+  const a = el("a", null, x.home); a.href = "#"; a.style.cssText = "display:inline-block;font-size:.9rem;color:var(--muted);padding:10px 6px 10px 0"; a.onclick = e => { e.preventDefault(); window.sqGo("home"); };
+  R.append(a, el("h1", null, x.t), el("p", "sub", x.sub));
+  if (ui.msg) { const m = el("div", "panel", ui.msg); m.setAttribute("role", "status"); R.append(m); }
+  if (!T.items.length) R.append(el("p", "meta", x.empty));
+  const arm = (key, label, fn, cls) => { const b = el("button", cls || "small", ui.arm === key ? x.sure : label); b.onclick = () => { if (ui.arm === key) { fn(); } else { ui.arm = key; render(); setTimeout(() => { if (ui.arm === key) { ui.arm = ""; render(); } }, 4000); } }; return b; };
+  T.items.forEach(it => {
+    const p = el("section", "panel"), d = Math.max(1, Math.ceil((MS - (Date.now() - it.ts)) / 864e5));
+    p.append(el("div", "meta", `${ICON[it.type] || "🗑"} ${x.ty[it.type] || it.type}`), el("b", null, it.name || "—"), el("div", "meta", detail(it)), el("div", "meta", `${x.ago(Math.round((Date.now() - it.ts) / 6e4))} · ${x.left(d)}`));
+    const r = el("div", "row"), b = el("button", "main", x.restore); b.onclick = () => restore(it);
+    r.append(b, arm("f" + it.id, x.forever, () => { T.items = T.items.filter(z => z.id !== it.id); save(); ui.arm = ""; render(); link(); })); p.append(r); R.append(p);
+  });
+  if (T.items.length) { const r = el("div", "row"); r.append(arm("all", x.clear, () => { T.items = []; save(); ui.arm = ""; render(); link(); }, "small err")); R.append(r); }
+}
+window.sqTrashUI = { route(name) { if (name !== "trash") return; ui.msg = ""; ui.arm = ""; render(); scrollTo(0, 0); }, setLang() { link(); applyA11yLang(); renderToday(); if (window.sqView === "trash") render(); } };
+
+
+/* =============== HOY: pendientes del día en el inicio (cada app registra los suyos) =============== */
+const TK = "squareq_today_v1", providers = [];
+const dkey = () => { const d = new Date(); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); };
+let TD = null;
+function tdLoad() {
+  if (TD && TD.d === dkey()) return TD; TD = { d: dkey(), x: [], v: [] };
+  try { const j = JSON.parse(localStorage.getItem(TK) || "null"); if (j && j.d === dkey()) TD = { d: j.d, x: j.x || [], v: j.v || [] }; } catch (e) {}
+  return TD;
+}
+const tdSave = () => { try { localStorage.setItem(TK, JSON.stringify(TD)); } catch (e) {} };
+const TDX = {
+  es: { title: "Hoy te toca", pend: n => `${n} ${n === 1 ? "pendiente" : "pendientes"}`, allDone: "¡Todo listo por hoy! 🎉", start: "Empezar ahora", markDone: "Marcar como hecha", undone: "Desmarcar", dismiss: "Quitar de hoy", removed: "Quitado de hoy", undo: "Deshacer" },
+  en: { title: "Due today", pend: n => `${n} pending`, allDone: "All done for today! 🎉", start: "Start now", markDone: "Mark as done", undone: "Unmark", dismiss: "Remove for today", removed: "Removed for today", undo: "Undo" },
+  pt: { title: "Hoje você tem", pend: n => `${n} ${n === 1 ? "pendente" : "pendentes"}`, allDone: "Tudo pronto por hoje! 🎉", start: "Começar agora", markDone: "Marcar como feita", undone: "Desmarcar", dismiss: "Tirar de hoje", removed: "Removido de hoje", undo: "Desfazer" }
+};
+function renderToday() {
+  const box = $("todayBox"); if (!box) return; const td = tdLoad(), x = TDX[lg()] || TDX.es; box.textContent = "";
+  let items = []; providers.forEach(fn => { try { items = items.concat(fn() || []); } catch (e) { console.error(e); } });
+  items = items.filter(it => !td.x.includes(it.id));
+  const isDone = it => it.done || td.v.includes(it.id), pend = items.filter(it => !isDone(it)).length;
+  const card = document.querySelector('a.sqcard[data-go="learn"]');
+  if (card) { let b = card.querySelector(".sqbadge"); if (pend) { if (!b) { b = el("span", "sqbadge"); card.append(b); } b.textContent = pend; b.setAttribute("aria-label", x.pend(pend)); } else if (b) b.remove(); }
+  box.classList.toggle("hidden", !items.length); if (!items.length) return;
+  box.append(el("h3", null, pend ? `${x.title} · ${x.pend(pend)}` : x.allDone));
+  items.forEach(it => {
+    const done = isDone(it), row = el("div", "sqt-it" + (done ? " done" : "") + (it.warn && !done ? " warn" : ""));
+    const ck = el("button", "sqt-ck", done ? "✓" : ""); ck.title = done ? x.undone : x.markDone; ck.setAttribute("aria-label", ck.title); ck.disabled = !!it.done;
+    ck.onclick = () => { td.v = td.v.includes(it.id) ? td.v.filter(z => z !== it.id) : td.v.concat(it.id); tdSave(); renderToday(); };
+    const main = el("button", "sqt-main"); main.append(el("b", null, (it.icon ? it.icon + " " : "") + it.title), el("span", "meta", it.sub || ""));
+    if (it.b) { const bar = el("div", "sqt-bar"), i = el("i"); i.style.width = Math.min(100, Math.round((it.a || 0) / it.b * 100)) + "%"; bar.append(i); main.append(bar); }
+    main.onclick = () => { if (it.open) it.open(); };
+    const act = el("div", "sqt-act");
+    if (it.start && !done) { const s = el("button", "small main", "▶"); s.title = x.start; s.setAttribute("aria-label", x.start); s.onclick = it.start; act.append(s); }
+    const dx = el("button", "small", "✕"); dx.title = x.dismiss; dx.setAttribute("aria-label", x.dismiss);
+    dx.onclick = () => { td.x.push(it.id); tdSave(); renderToday(); try { $("toastUndo").textContent = x.undo; window.sqDojo.toast(x.removed, () => { td.x = td.x.filter(z => z !== it.id); tdSave(); renderToday(); }); } catch (e) {} };
+    act.append(dx); row.append(ck, main, act); box.append(row);
+  });
+}
+window.sqToday = { reg(fn) { providers.push(fn); }, render: renderToday };
+
+
+/* =============== ELEGIR DÓNDE: Aprender / entrenador (diálogo compartido) =============== */
+const CHX = {
+  es: { cancel: "Cancelar",
+    "del-learn": n => [`«${n}» está en Aprender y en el entrenador. ¿Dónde lo eliminás?`, [["learn", "Solo de Aprender (sigue en el entrenador)"], ["both", "De los dos (va a la papelera)"]]],
+    "del-trainer": n => [`«${n}» está en el entrenador y en Aprender. ¿Dónde la eliminás?`, [["trainer", "Solo del entrenador (sigue en Aprender)"], ["both", "De los dos (va a la papelera)"]]],
+    "add-learn": n => [`¿Dónde querés agregar «${n}»?`, [["both", "En Aprender y en el entrenador"], ["learn", "Solo en Aprender"]]],
+    "add-trainer": n => [`¿Dónde querés agregar «${n}»?`, [["both", "En el entrenador y en Aprender"], ["trainer", "Solo en el entrenador"]]] },
+  en: { cancel: "Cancel",
+    "del-learn": n => [`“${n}” is in Learn and in the trainer. Where do you delete it?`, [["learn", "Only from Learn (stays in the trainer)"], ["both", "From both (goes to the trash)"]]],
+    "del-trainer": n => [`“${n}” is in the trainer and in Learn. Where do you delete it?`, [["trainer", "Only from the trainer (stays in Learn)"], ["both", "From both (goes to the trash)"]]],
+    "add-learn": n => [`Where do you want to add “${n}”?`, [["both", "In Learn and in the trainer"], ["learn", "Only in Learn"]]],
+    "add-trainer": n => [`Where do you want to add “${n}”?`, [["both", "In the trainer and in Learn"], ["trainer", "Only in the trainer"]]] },
+  pt: { cancel: "Cancelar",
+    "del-learn": n => [`«${n}» está em Aprender e no treinador. Onde você exclui?`, [["learn", "Só de Aprender (continua no treinador)"], ["both", "Dos dois (vai para a lixeira)"]]],
+    "del-trainer": n => [`«${n}» está no treinador e em Aprender. Onde você exclui?`, [["trainer", "Só do treinador (continua em Aprender)"], ["both", "Dos dois (vai para a lixeira)"]]],
+    "add-learn": n => [`Onde você quer adicionar «${n}»?`, [["both", "Em Aprender e no treinador"], ["learn", "Só em Aprender"]]],
+    "add-trainer": n => [`Onde você quer adicionar «${n}»?`, [["both", "No treinador e em Aprender"], ["trainer", "Só no treinador"]]] }
+};
+const CHDEF = { "add-learn": "both", "add-trainer": "both" };   // al cerrar sin elegir: se agrega en los dos
+window.sqChoose = (kind, name) => new Promise(res => {
+  const x = CHX[lg()] || CHX.es, [title, opts] = x[kind](name || ""), prev = document.activeElement, ov = el("div", "sqask"), box = el("div");
+  ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", title);
+  const close = v => { ov.remove(); document.removeEventListener("keydown", key, true); try { if (prev && prev.focus) prev.focus(); } catch (e) {} res(v); };
+  const key = e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(CHDEF[kind] || null); } };
+  box.append(el("p", null, title));
+  opts.forEach(([id, label], i) => { const b = el("button", i === 0 ? "main" : "", label); b.onclick = () => close(id); box.append(b); });
+  if (!CHDEF[kind]) { const c = el("button", "small", x.cancel); c.onclick = () => close(null); box.append(c); }
+  ov.onclick = e => { if (e.target === ov) close(CHDEF[kind] || null); };
+  document.addEventListener("keydown", key, true); ov.append(box); document.body.append(ov); box.querySelector("button").focus();
+});
+
+/* =============== ACCESIBILIDAD (global) =============== */
+const AK = "squareq_a11y", AD = { fs: 100, alg: 100, font: "sys", hc: false, rm: false, sp: false };
+let A = Object.assign({}, AD);
+try { const j = JSON.parse(localStorage.getItem(AK) || "null"); if (j && typeof j === "object") A = Object.assign(A, j); } catch (e) {}
+function applyA() {
+  const r = document.documentElement; r.style.setProperty("--sq-fs", A.fs / 100); r.style.setProperty("--sq-alg", A.alg / 100); r.dataset.font = A.font;
+  r.classList.toggle("sq-hc", !!A.hc); r.classList.toggle("sq-rm", !!A.rm); r.classList.toggle("sq-sp", !!A.sp);
+  try { localStorage.setItem(AK, JSON.stringify(A)); } catch (e) {}
+}
+const AT = {
+  es: { t: "Accesibilidad", fs: "Tamaño del texto", alg: "Tamaño de algoritmos y mezclas", font: "Tipografía", fonts: { sys: "Normal", legible: "Legible", serif: "Con serifa", mono: "Monoespaciada" }, hc: "Alto contraste", rm: "Reducir animaciones", sp: "Más espacio entre líneas y letras", reset: "Restablecer" },
+  en: { t: "Accessibility", fs: "Text size", alg: "Algorithm and scramble size", font: "Typeface", fonts: { sys: "Normal", legible: "Easy to read", serif: "Serif", mono: "Monospace" }, hc: "High contrast", rm: "Reduce motion", sp: "More line and letter spacing", reset: "Reset" },
+  pt: { t: "Acessibilidade", fs: "Tamanho do texto", alg: "Tamanho de algoritmos e embaralhamentos", font: "Tipografia", fonts: { sys: "Normal", legible: "Legível", serif: "Com serifa", mono: "Monoespaçada" }, hc: "Alto contraste", rm: "Reduzir animações", sp: "Mais espaço entre linhas e letras", reset: "Redefinir" }
+};
+function buildA() {
+  const m = $("a11yMenu"); if (!m) return; const x = AT[lg()] || AT.es; m.textContent = ""; $("a11yBtn").setAttribute("aria-label", x.t); $("a11yBtn").title = x.t;
+  m.append(el("b", null, x.t));
+  const seg = (label, key, vals, fmt) => { const d = el("div"); d.style.marginTop = "10px"; d.append(el("div", "meta", label)); const r = el("div", "row"); vals.forEach(v => { const b = el("button", "small", fmt(v)); b.setAttribute("aria-pressed", A[key] === v); b.onclick = () => { A[key] = v; applyA(); buildA(); }; r.append(b); }); d.append(r); m.append(d); };
+  seg(x.fs, "fs", [90, 100, 115, 130, 150], v => v + "%"); seg(x.alg, "alg", [100, 125, 150, 200], v => v + "%"); seg(x.font, "font", ["sys", "legible", "serif", "mono"], v => x.fonts[v]);
+  [["hc", x.hc], ["rm", x.rm], ["sp", x.sp]].forEach(([k, l]) => { const lb = el("label", "row"), c = el("input"); lb.style.marginTop = "8px"; c.type = "checkbox"; c.checked = !!A[k]; c.onchange = () => { A[k] = c.checked; applyA(); }; lb.append(c, document.createTextNode(l)); m.append(lb); });
+  const r = el("div", "row"); r.style.marginTop = "10px"; const b = el("button", "small", x.reset); b.onclick = () => { A = Object.assign({}, AD); applyA(); buildA(); }; r.append(b); m.append(r);
+}
+function applyA11yLang() { buildA(); }
+applyA(); buildA();
+const ab = $("a11yBtn"), am = $("a11yMenu");
+if (ab && am) {
+  const open = o => { am.classList.toggle("hidden", !o); ab.setAttribute("aria-expanded", o); };
+  ab.onclick = e => { e.stopPropagation(); open(am.classList.contains("hidden")); };
+  am.addEventListener("click", e => e.stopPropagation());
+  document.addEventListener("click", () => open(false));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
+}
+link();
+})();
+</script>
 <script type="text/sq-app">
 /* ============================================================
    UTILIDADES
@@ -1406,7 +1693,7 @@ function renderHistory() {
 }
 $("histClear").onclick = () => { $("histClear").classList.add("hidden"); $("histAsk").classList.remove("hidden"); };
 $("histNo").onclick = () => { $("histAsk").classList.add("hidden"); $("histClear").classList.remove("hidden"); };
-$("histYes").onclick = () => { if (F()) { F().history = []; save(); renderHistory(); } $("histNo").onclick(); };
+$("histYes").onclick = () => { if (F()) { if (F().history.length) window.sqTrash.add("history", F().name, { fid: F().id, history: F().history }, { n: F().history.length, ctx: F().name }); F().history = []; save(); renderHistory(); } $("histNo").onclick(); };
 
 /* ============================================================
    IMÁGENES (se achican a 800 px para que entren en el almacenamiento)
@@ -1621,7 +1908,10 @@ function renderFolders() {
     const row = el("div", "row");
     row.appendChild(el("span", "ask", `¿Borrar la carpeta «${f.name}» con ${plural(f.cases.length, "caso", "casos")}? No se puede deshacer.`));
     const y = el("button", "small", "Sí, borrar"), n = el("button", "small", "No");
-    y.onclick = () => {
+    y.onclick = async () => {
+      const LD = window.sqLearnData; let ch = "both";
+      if (LD && LD.shown(f.id)) { ch = await window.sqChoose("del-trainer", f.name); if (!ch) return; }
+      if (ch === "trainer") LD.stash(f); else window.sqTrash.add("folder", f.name, f, { n: f.cases.length, idx: state.folders.indexOf(f) });
       state.folders = state.folders.filter(x => x.id !== f.id);
       state.active = state.folders.length ? state.folders[0].id : null;
       fMode = null; fSearch = ""; fTags.clear(); $("search").value = ""; save(); resetPractice(); renderAll();
@@ -1770,7 +2060,7 @@ function renderList() {
       const row = el("div", "row");
       row.appendChild(el("span", "ask", "¿Borrar este caso?"));
       const y = el("button", "small", "Sí, borrar"), n = el("button", "small", "No");
-      y.onclick = () => { cs.splice(i, 1); delAsk = null; save(); resetPractice(); renderAll(); };
+      y.onclick = () => { const g1 = cs.splice(i, 1)[0]; window.sqTrash.add("cases", g1.name || "—", { fid: state.active, gone: [{ i, c: g1 }] }, { n: 1, ctx: (F() || {}).name || "" }); delAsk = null; save(); resetPractice(); renderAll(); };
       n.onclick = () => { delAsk = null; renderList(); };
       row.append(y, n); li.appendChild(row);
     }
@@ -1788,7 +2078,7 @@ function renderList() {
         save(); openEd.delete(i); renderList();
       };
       const br = el("button", "small", "Reiniciar tiempos y errores");
-      br.onclick = () => inlineConfirm(br, "¿Borrar los tiempos y errores de este caso?", () => { c.times = []; c.errors = 0; save(); renderList(); });
+      br.onclick = () => inlineConfirm(br, "¿Borrar los tiempos y errores de este caso?", () => { if (c.times.length || c.errors) window.sqTrash.add("caseTimes", c.name || "—", { fid: state.active, created: c.created, times: c.times, errors: c.errors }, { n: c.times.length, ctx: (F() || {}).name || "" }); c.times = []; c.errors = 0; save(); renderList(); });
       r2.append(bs, br); ed.append(r2, msg); li.appendChild(ed);
     }
     ul.appendChild(li);
@@ -1858,6 +2148,7 @@ function applyImport(mode) {
   }
   save(); fMode = null; fSearch = ""; fTags.clear(); $("search").value = ""; syncPrefs(); resetPractice(); renderAll();
   backMsg(`Listo: ahora hay ${plural(state.folders.length, "carpeta", "carpetas")} y ${plural(countCases(state.folders), "caso", "casos")}.`);
+  if (mode !== "replace" && imp.folders.length) { const ids = imp.folders.map(x => x.id); window.sqChoose("add-trainer", imp.folders.length === 1 ? imp.folders[0].name : plural(imp.folders.length, "carpeta", "carpetas")).then(ch => { if (ch === "trainer" && window.sqLearnData) window.sqLearnData.hide(ids); }); }
 }
 $("impReplace").onclick = () => applyImport("replace");
 $("impMerge").onclick = () => applyImport("merge");
@@ -1951,9 +2242,10 @@ $("toastUndo").onclick = () => { const f = undoFn; undoFn = null; clearTimeout(u
 function delCases(idxs) {
   idxs = [...new Set(idxs)].filter(i => i >= 0).sort((a, b) => b - a); if (!idxs.length) return;
   const fid = state.active, cs = cases(), gone = idxs.map(i => ({ i, c: cs.splice(i, 1)[0] })).reverse();
+  const tid = window.sqTrash.add("cases", gone.length === 1 ? (gone[0].c.name || "—") : plural(gone.length, "caso", "casos"), { fid, gone }, { n: gone.length, ctx: (state.folders.find(x => x.id === fid) || {}).name || "" });
   sel.clear(); save(); resetPractice(); renderAll();
   toast(plural(gone.length, "caso borrado", "casos borrados") + ".", () => {
-    const f = state.folders.find(x => x.id === fid); if (!f) return;
+    const f = state.folders.find(x => x.id === fid); if (!f) return; window.sqTrash.drop(tid);
     gone.forEach(g => f.cases.splice(Math.min(g.i, f.cases.length), 0, g.c)); save(); resetPractice(); renderAll();
   });
 }
@@ -2114,8 +2406,68 @@ function renderPre() {
       c.cases.forEach(k => { k.times = []; k.errors = 0; k.on = true; });
       state.folders.push(c); if (!state.active) state.active = c.id;
       save(); resetPractice(); renderAll(); renderPre();
+      window.sqChoose("add-trainer", f.name).then(ch => { if (ch === "trainer" && window.sqLearnData) window.sqLearnData.hide([c.id]); });
     };
     row.appendChild(b); box.appendChild(row);
+  });
+}
+/* Puente con «Aprender métodos»: comparte las carpetas del entrenador (una sola fuente de datos) */
+window.sqDojo = {
+  folders: () => state.folders,
+  pre: () => preList,
+  parse: j => normState(j && j.state ? j.state : j).folders,
+  base: (f, c) => norm(c.setup) || invertText(c.alg, f.cat),
+  inv: (f, t) => invertText(norm(aposNorm(t)), f.cat),
+  check: (f, t) => checkText(t, f.cat),
+  image: processImage,
+  toast: toast,
+  make: (f, keep) => { const c = normFolder(JSON.parse(JSON.stringify(f))); c.id = uid(); if (!keep) { c.history = []; c.cases.forEach(k => { k.times = []; k.errors = 0; k.on = true; }); } return c; },
+  adopt: f => { const c = normFolder(JSON.parse(JSON.stringify(f))); c.id = f.id; if (state.folders.some(x => x.id === c.id)) return false; state.folders.push(c); if (!state.active) state.active = c.id; if (fMode === "new") fMode = null; save(); resetPractice(); renderAll(); renderPre(); return true; },
+  catName: f => (CATS[f.cat] || {}).name || "",
+  cats: () => CAT_ORDER.map(id => ({ id, name: CATS[id].name })),
+  open: id => { state.active = id; fMode = null; save(); resetPractice(); renderAll(); },
+  add: (f, keep) => {
+    const c = normFolder(JSON.parse(JSON.stringify(f))), n0 = c.name; c.id = uid();
+    for (let k = 2; state.folders.some(x => x.name.toLowerCase() === c.name.toLowerCase()); k++) c.name = n0 + " (" + k + ")";
+    if (!keep) { c.history = []; c.cases.forEach(k => { k.times = []; k.errors = 0; k.on = true; }); }
+    state.folders.push(c); if (!state.active) state.active = c.id;
+    if (fMode === "new") fMode = null; save(); resetPractice(); renderAll(); renderPre(); return c.id;
+  },
+  /* borra la carpeta, la manda a la papelera y devuelve la función que la restaura en el mismo lugar (para «Deshacer») */
+  remove: id => {
+    const i = state.folders.findIndex(x => x.id === id); if (i < 0) return null;
+    const f = state.folders[i], was = state.active === id, tid = window.sqTrash.add("folder", f.name, f, { n: f.cases.length, idx: i }); state.folders.splice(i, 1);
+    if (was) state.active = state.folders.length ? state.folders[0].id : null;
+    if (fMode === "new") fMode = null; save(); resetPractice(); renderAll(); renderPre();
+    return () => { window.sqTrash.drop(tid); state.folders.splice(Math.min(i, state.folders.length), 0, f); if (was || !state.active) state.active = f.id; if (fMode === "new") fMode = null; save(); resetPractice(); renderAll(); renderPre(); };
+  },
+  edit: (f, c, p) => {
+    c.name = norm(p.name); c.alg = norm(aposNorm(p.alg)); c.setup = norm(aposNorm(p.setup)); c.vis = String(p.vis).trim(); c.hid = String(p.hid).trim(); c.tags = parseTags(p.tags);
+    if (p.img) c.img = p.img; else delete c.img;
+    save(); renderAll();
+  }
+};
+
+/* ---- papelera: cómo se restaura lo que borra el entrenador ---- */
+{
+  const fById = id => state.folders.find(x => x.id === id), cl = o => JSON.parse(JSON.stringify(o));
+  window.sqTrash.reg("folder", it => {
+    const f = it.data; if (state.folders.some(x => x.id === f.id)) return { ok: false, why: "exists" };
+    const c = normFolder(cl(f)); c.id = f.id; state.folders.splice(Math.min(it.idx == null ? state.folders.length : it.idx, state.folders.length), 0, c);
+    if (!state.active) state.active = c.id; if (fMode === "new") fMode = null; save(); resetPractice(); renderAll(); renderPre(); return { ok: true };
+  });
+  window.sqTrash.reg("cases", it => {
+    const f = fById(it.data.fid); if (!f) return { ok: false, why: "needFolder", ref: it.ctx };
+    it.data.gone.forEach(g => f.cases.splice(Math.min(g.i, f.cases.length), 0, normCase(cl(g.c), 0, 1))); save(); resetPractice(); renderAll(); return { ok: true };
+  });
+  window.sqTrash.reg("caseTimes", it => {
+    const f = fById(it.data.fid); if (!f) return { ok: false, why: "needFolder", ref: it.ctx };
+    const c = f.cases.find(x => x.created === it.data.created); if (!c) return { ok: false, why: "needCase", ref: it.ctx };
+    c.times = it.data.times.concat(c.times || []); c.errors = (c.errors || 0) + (it.data.errors || 0); save(); renderAll(); return { ok: true };
+  });
+  window.sqTrash.reg("history", it => {
+    const f = fById(it.data.fid); if (!f) return { ok: false, why: "needFolder", ref: it.ctx };
+    f.history = it.data.history.concat(f.history || []); save(); renderAll(); return { ok: true };
   });
 }
 fetch("precargadas.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); })
@@ -2133,9 +2485,9 @@ try { if (localStorage.getItem("squareq_pc_open") === "1") pcOpen(true); } catch
     pt: ["Português", '<svg class="sqflag" viewBox="0 0 24 16"><rect width="24" height="16" fill="#009b3a"/><path d="M12 2 22 8 12 14 2 8Z" fill="#fedf00"/><circle cx="12" cy="8" r="3.2" fill="#002776"/></svg>'],
   };
   const T = {
-    es: { bk: "Copia de seguridad de todo Square-Q", bkN: "Un solo archivo con los datos de todas las apps. Tus datos viven solo en este navegador.", bkD: "Descargar todo", back: "← Inicio", snapB: "Restaurar copia previa a la actualización", bkL: "Cargar archivo…", inst: "Descargar app", ask: "Esto reemplaza todo lo que tenés ahora. ¿Seguir?", yes: "Sí, reemplazar", no: "Cancelar", hello: "¡Hola, cubero!", bubble: "Elegí por dónde empezar. ¡Yo te acompaño en la práctica!", t1: "Entrenador de algoritmos", d1: "Practicá los algoritmos que recién aprendiste, caso por caso.", t2: "Timer", d2: "Cronómetro con mezclas oficiales de la WCA, inspección y Stackmat.", t3: "Timer fragmentado", d3: "Cronometrá tus resoluciones por pasos (cross, F2L, OLL…) y mirá estadísticas por método.", off: "Guardar para usar sin conexión", t4: "VS timer", d4: "Competí en vivo con amigos: mismas mezclas oficiales, puntos y ranking.", spons: "Sponsor", spTxt: "Tu marca acá", spBtn: "Visitar tienda", spCta: "Contactanos", foot: "Square-Q · hecho por y para speedcubers", st: (c, b) => `🔥 ${c} ${c === 1 ? "día seguido" : "días seguidos"} · récord ${b}` },
-    en: { bk: "Backup of all Square-Q", bkN: "One file with the data of every app. Your data lives only in this browser.", bkD: "Download everything", back: "← Home", snapB: "Restore pre-update copy", bkL: "Load file…", inst: "Download app", ask: "This replaces everything you have now. Continue?", yes: "Yes, replace", no: "Cancel", hello: "Hi, cuber!", bubble: "Pick where to start. I'll keep you company while you practice!", t1: "Algorithm trainer", d1: "Practice the algorithms you just learned, case by case.", t2: "Timer", d2: "Timer with official WCA scrambles, inspection and Stackmat.", t3: "Split timer", d3: "Time your solves step by step (cross, F2L, OLL…) and see stats per method.", off: "Save for offline use", t4: "VS timer", d4: "Race live with friends: same official scrambles, points and ranking.", spons: "Sponsor", spTxt: "Your brand here", spBtn: "Visit store", spCta: "Contact us", foot: "Square-Q · made by and for speedcubers", st: (c, b) => `🔥 ${c} ${c === 1 ? "day" : "days"} in a row · best ${b}` },
-    pt: { bk: "Cópia de segurança de todo o Square-Q", bkN: "Um único arquivo com os dados de todos os apps. Seus dados vivem só neste navegador.", bkD: "Baixar tudo", back: "← Início", snapB: "Restaurar cópia anterior à atualização", bkL: "Carregar arquivo…", inst: "Baixar app", ask: "Isto substitui tudo o que você tem agora. Continuar?", yes: "Sim, substituir", no: "Cancelar", hello: "Olá, cubista!", bubble: "Escolha por onde começar. Eu te acompanho na prática!", t1: "Treinador de algoritmos", d1: "Pratique os algoritmos que acabou de aprender, caso a caso.", t2: "Timer", d2: "Cronômetro com embaralhamentos oficiais da WCA, inspeção e Stackmat.", t3: "Timer fragmentado", d3: "Cronometre suas resoluções por etapas (cross, F2L, OLL…) e veja estatísticas por método.", off: "Salvar para uso offline", t4: "VS timer", d4: "Compita ao vivo com amigos: mesmos embaralhamentos oficiais, pontos e ranking.", spons: "Patrocinador", spTxt: "Sua marca aqui", spBtn: "Visitar loja", spCta: "Fale conosco", foot: "Square-Q · feito por e para speedcubers", st: (c, b) => `🔥 ${c} ${c === 1 ? "dia seguido" : "dias seguidos"} · recorde ${b}` },
+    es: { bk: "Copia de seguridad de todo Square-Q", bkN: "Un solo archivo con los datos de todas las apps. Tus datos viven solo en este navegador.", bkD: "Descargar todo", back: "← Inicio", snapB: "Restaurar copia previa a la actualización", bkL: "Cargar archivo…", inst: "Descargar app", ask: "Esto reemplaza todo lo que tenés ahora. ¿Seguir?", yes: "Sí, reemplazar", no: "Cancelar", hello: "¡Hola, cubero!", bubble: "Elegí por dónde empezar. ¡Yo te acompaño en la práctica!", t1: "Entrenador de algoritmos", d1: "Practicá los algoritmos que recién aprendiste, caso por caso.", t2: "Timer", d2: "Cronómetro con mezclas oficiales de la WCA, inspección y Stackmat.", t3: "Timer fragmentado", d3: "Cronometrá tus resoluciones por pasos (cross, F2L, OLL…) y mirá estadísticas por método.", off: "Guardar para usar sin conexión", t5: "Aprender métodos", d5: "Lecciones paso a paso con teoría, algoritmos y un chequeo. Después los mandás al entrenador.", t6: "Papelera", t4: "VS timer", d4: "Competí en vivo con amigos: mismas mezclas oficiales, puntos y ranking.", spons: "Sponsor", spTxt: "Tu marca acá", spBtn: "Visitar tienda", spCta: "Contactanos", foot: "Square-Q · hecho por y para speedcubers", st: (c, b) => `🔥 ${c} ${c === 1 ? "día seguido" : "días seguidos"} · récord ${b}` },
+    en: { bk: "Backup of all Square-Q", bkN: "One file with the data of every app. Your data lives only in this browser.", bkD: "Download everything", back: "← Home", snapB: "Restore pre-update copy", bkL: "Load file…", inst: "Download app", ask: "This replaces everything you have now. Continue?", yes: "Yes, replace", no: "Cancel", hello: "Hi, cuber!", bubble: "Pick where to start. I'll keep you company while you practice!", t1: "Algorithm trainer", d1: "Practice the algorithms you just learned, case by case.", t2: "Timer", d2: "Timer with official WCA scrambles, inspection and Stackmat.", t3: "Split timer", d3: "Time your solves step by step (cross, F2L, OLL…) and see stats per method.", off: "Save for offline use", t5: "Learn methods", d5: "Step-by-step lessons with theory, algorithms and a quick check. Then send them to the trainer.", t6: "Trash", t4: "VS timer", d4: "Race live with friends: same official scrambles, points and ranking.", spons: "Sponsor", spTxt: "Your brand here", spBtn: "Visit store", spCta: "Contact us", foot: "Square-Q · made by and for speedcubers", st: (c, b) => `🔥 ${c} ${c === 1 ? "day" : "days"} in a row · best ${b}` },
+    pt: { bk: "Cópia de segurança de todo o Square-Q", bkN: "Um único arquivo com os dados de todos os apps. Seus dados vivem só neste navegador.", bkD: "Baixar tudo", back: "← Início", snapB: "Restaurar cópia anterior à atualização", bkL: "Carregar arquivo…", inst: "Baixar app", ask: "Isto substitui tudo o que você tem agora. Continuar?", yes: "Sim, substituir", no: "Cancelar", hello: "Olá, cubista!", bubble: "Escolha por onde começar. Eu te acompanho na prática!", t1: "Treinador de algoritmos", d1: "Pratique os algoritmos que acabou de aprender, caso a caso.", t2: "Timer", d2: "Cronômetro com embaralhamentos oficiais da WCA, inspeção e Stackmat.", t3: "Timer fragmentado", d3: "Cronometre suas resoluções por etapas (cross, F2L, OLL…) e veja estatísticas por método.", off: "Salvar para uso offline", t5: "Aprender métodos", d5: "Lições passo a passo com teoria, algoritmos e uma checagem. Depois envie ao treinador.", t6: "Lixeira", t4: "VS timer", d4: "Compita ao vivo com amigos: mesmos embaralhamentos oficiais, pontos e ranking.", spons: "Patrocinador", spTxt: "Sua marca aqui", spBtn: "Visitar loja", spCta: "Fale conosco", foot: "Square-Q · feito por e para speedcubers", st: (c, b) => `🔥 ${c} ${c === 1 ? "dia seguido" : "dias seguidos"} · recorde ${b}` },
   };
   let lang = "es";
   try { const l = localStorage.getItem("squareq_lang"); if (LANGS[l]) lang = l; else if (LANGS[navigator.language.slice(0, 2)]) lang = navigator.language.slice(0, 2); } catch (e) {}
@@ -2151,7 +2503,7 @@ try { if (localStorage.getItem("squareq_pc_open") === "1") pcOpen(true); } catch
     $("spSec").style.borderStyle = SPONSOR.name ? "solid" : "";
     $("langMenu").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", b.dataset.l === lang));
     document.documentElement.lang = lang;
-    document.title = (window.sqView === "dojo" ? t.t1 + " · " : window.sqView === "timer" ? "Timer · " : window.sqView === "split" ? t.t3 + " · " : window.sqView === "vs" ? t.t4 + " · " : "") + "Square-Q"; window.sqLangNow = lang; if (window.sqSplit) window.sqSplit.setLang(lang); if (window.sqVs) window.sqVs.setLang(); applyDojo();
+    document.title = (window.sqView === "dojo" ? t.t1 + " · " : window.sqView === "timer" ? "Timer · " : window.sqView === "split" ? t.t3 + " · " : window.sqView === "vs" ? t.t4 + " · " : window.sqView === "learn" ? t.t5 + " · " : window.sqView === "trash" ? t.t6 + " · " : "") + "Square-Q"; window.sqLangNow = lang; if (window.sqSplit) window.sqSplit.setLang(lang); if (window.sqVs) window.sqVs.setLang(); if (window.sqLearn) window.sqLearn.setLang(); if (window.sqTrashUI) window.sqTrashUI.setLang(); applyDojo();
   }
   const open = o => { $("langMenu").classList.toggle("hidden", !o); $("langBtn").setAttribute("aria-expanded", o); };
   Object.entries(LANGS).forEach(([k, v]) => {
@@ -2399,11 +2751,11 @@ try { if (localStorage.getItem("squareq_pc_open") === "1") pcOpen(true); } catch
   window.sqTr = x => tr(x) || x;
 
   /* Navegación: no depende del hash, así funciona en cualquier entorno */
-  const hv = () => { const h = location.hash.slice(1); return /^(dojo|split|timer(\/[\w-]+)?|vs(\/[\w-]+)?)$/.test(h) ? h : "home"; };
+  const hv = () => { const h = location.hash.slice(1); return /^(dojo|split|learn(\/[\w-]+)?|trash|timer(\/[\w-]+)?|vs(\/[\w-]+)?)$/.test(h) ? h : "home"; };
   function show(v) {
     const [name, sub] = v.split("/"); window.sqView = name; window.sqSub = sub || "";
-    $("viewDojo").classList.toggle("hidden", name !== "dojo"); $("viewTimer").classList.toggle("hidden", name !== "timer"); $("splitScope").classList.toggle("hidden", name !== "split"); $("viewVs").classList.toggle("hidden", name !== "vs"); $("viewHome").classList.toggle("hidden", name !== "home");
-    scrollTo(0, 0); draw(); if (window.sqTimer) window.sqTimer.route(name, sub || ""); if (window.sqVs) window.sqVs.route(name, sub || "");
+    $("viewDojo").classList.toggle("hidden", name !== "dojo"); $("viewTimer").classList.toggle("hidden", name !== "timer"); $("splitScope").classList.toggle("hidden", name !== "split"); $("viewVs").classList.toggle("hidden", name !== "vs"); $("viewLearn").classList.toggle("hidden", name !== "learn"); $("viewTrash").classList.toggle("hidden", name !== "trash"); $("viewHome").classList.toggle("hidden", name !== "home");
+    scrollTo(0, 0); draw(); if (window.sqTimer) window.sqTimer.route(name, sub || ""); if (window.sqVs) window.sqVs.route(name, sub || ""); if (window.sqLearn) window.sqLearn.route(name, sub || ""); if (window.sqTrashUI) window.sqTrashUI.route(name);
   }
   function go(v) { try { if (v !== "home") location.hash = v; else if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (e) {} show(v); }
   window.sqGo = go;
@@ -2647,14 +2999,14 @@ SCOPE.addEventListener("click", e => {
     save(); ui.edit = null; ui.view = "list";
   }
   else if (a === "delM") delMethod(E.id);
-  else if (a === "delSolve") { const m = getM(ui.id), g = m.solves.splice(i, 1)[0]; save(); toast(t("gS"), () => { m.solves.splice(i, 0, g); save(); }); }
-  else if (a === "delAll") { const m = getM(ui.id), g = m.solves; m.solves = []; save(); toast(t("gA"), () => { m.solves = g; save(); }); }
+  else if (a === "delSolve") { const m = getM(ui.id), g = m.solves.splice(i, 1)[0], tid = window.sqTrash.add("splitSolves", m.name, { mid: m.id, items: [{ i, g }] }, { n: 1, ctx: m.name }); save(); toast(t("gS"), () => { window.sqTrash.drop(tid); m.solves.splice(i, 0, g); save(); }); }
+  else if (a === "delAll") { const m = getM(ui.id), g = m.solves, tid = g.length ? window.sqTrash.add("splitSolves", m.name, { mid: m.id, items: g.map((v, i) => ({ i, g: v })) }, { n: g.length, ctx: m.name }) : null; m.solves = []; save(); toast(t("gA"), () => { if (tid) window.sqTrash.drop(tid); m.solves = g; save(); }); }
   else if (a === "exp" || a === "expAll") { dl(a === "exp" ? [getM(id)] : S.methods); return; }
   else if (a === "imp") { $("impF").click(); return; }
   else if (a === "delCard") delMethod(id);
   else if (a === "timer") { startRun(id); return; }
   else if (a === "again") { press(); return; }
-  else if (a === "delLast") { const m = run.m, g = run.last, k = m.solves.indexOf(g); if (k >= 0) m.solves.splice(k, 1); save(); run.ph = "ready"; run.sp = []; run.last = null; run.until = performance.now() + 300; drawRun(); toast(t("gS"), () => { m.solves.splice(Math.min(k, m.solves.length), 0, g); save(); }); return; }
+  else if (a === "delLast") { const m = run.m, g = run.last, k = m.solves.indexOf(g); let tid = null; if (k >= 0) { m.solves.splice(k, 1); tid = window.sqTrash.add("splitSolves", m.name, { mid: m.id, items: [{ i: k, g }] }, { n: 1, ctx: m.name }); } save(); run.ph = "ready"; run.sp = []; run.last = null; run.until = performance.now() + 300; drawRun(); toast(t("gS"), () => { if (tid) window.sqTrash.drop(tid); m.solves.splice(Math.min(k, m.solves.length), 0, g); save(); }); return; }
   else if (a === "exit") { exitRun(); return; }
   render();
 });
@@ -2669,10 +3021,18 @@ function toast(txt, fn) {
 $("splitToastUndo").onclick = () => { const f = undoFn; undoFn = null; clearTimeout(undoT); $("splitToast").classList.add("hidden"); if (f) { f(); render(); } };
 function delMethod(id) {
   const i = S.methods.findIndex(m => m.id === id); if (i < 0) return;
-  const g = S.methods.splice(i, 1)[0]; save(); ui.edit = null; ui.view = "list";
-  toast(t("gM") + ": " + g.name, () => { S.methods.splice(Math.min(i, S.methods.length), 0, g); save(); });
+  const g = S.methods.splice(i, 1)[0], tid = window.sqTrash.add("splitMethod", g.name, { m: g }, { n: g.solves.length, idx: i }); save(); ui.edit = null; ui.view = "list";
+  toast(t("gM") + ": " + g.name, () => { window.sqTrash.drop(tid); S.methods.splice(Math.min(i, S.methods.length), 0, g); save(); });
 }
 
+window.sqTrash.reg("splitMethod", it => {
+  const m = it.data.m; if (S.methods.some(x => x.id === m.id)) return { ok: false, why: "exists" };
+  S.methods.splice(Math.min(it.idx == null ? S.methods.length : it.idx, S.methods.length), 0, JSON.parse(JSON.stringify(m))); save(); render(); return { ok: true };
+});
+window.sqTrash.reg("splitSolves", it => {
+  const m = S.methods.find(x => x.id === it.data.mid); if (!m) return { ok: false, why: "needMethod", ref: it.ctx };
+  it.data.items.forEach(x => m.solves.splice(Math.min(x.i, m.solves.length), 0, JSON.parse(JSON.stringify(x.g)))); save(); render(); return { ok: true };
+});
 /* ---------- exportar / importar métodos (JSON) ---------- */
 function dl(ms) {
   const d = { app: "squareq-split", v: 1, methods: ms }, a = document.createElement("a");
@@ -2969,9 +3329,10 @@ $("tmChR").onchange = () => renderChart(); buildChartToggles();
 let delSeq = 0;
 const snapDel = (cid, s) => ({ cid, s, idx: solvesOf(cid).indexOf(s), avgs: avgsOf(cid).slice(), si: R.open && R.cat && R.cat.id === cid ? R.sess.indexOf(s) : -1, last: R.open && R.last === s, rec: R.rec, seq: delSeq });
 function offerUndo(sn) {
+  const cat0 = catById(sn.cid), tid = window.sqTrash.add("solve", fmt(sn.s.ms, sn.s.plus, sn.s.dnf), { cid: sn.cid, s: sn.s, avgs: sn.avgs.filter(a => a.ids && a.ids.includes(sn.s.id)) }, { ctx: cat0 ? cat0.name : "", n: 1 });
   toast2("Solve borrado", "Deshacer", () => {
     if (sn.seq !== delSeq || (R.open && R.phase === "running")) { toast("Ya no se puede deshacer: hubo cambios después."); return; }
-    const S = solvesOf(sn.cid); if (S.includes(sn.s)) return;
+    const S = solvesOf(sn.cid); if (S.includes(sn.s)) return; window.sqTrash.drop(tid);
     S.splice(Math.max(0, Math.min(sn.idx, S.length)), 0, sn.s);
     D.avgs[sn.cid] = sn.avgs.concat(avgsOf(sn.cid).filter(a => !sn.avgs.includes(a)));
     if (R.open && R.cat && R.cat.id === sn.cid) {
@@ -2987,11 +3348,30 @@ function toast2(text, label, fn) {
   if (R.open) { const bar = document.querySelector("#tmRun .tmbot"); d.style.bottom = ((bar ? bar.offsetHeight : 56) + 16) + "px"; }   /* dentro del timer, por encima de la barra de botones para no taparla */
   document.body.appendChild(d); setTimeout(() => d.remove(), 9000);
 }
+/* papelera: el solve vuelve en su lugar por fecha y los promedios que lo incluían se vuelven a formar (aunque otros solves del mismo promedio estén también en la papelera) */
+window.sqTrash.reg("solve", (it, all) => {
+  const d = it.data; if (!catById(d.cid)) return { ok: false, why: "needCat", ref: it.ctx };
+  const S = solvesOf(d.cid); if (S.some(x => x.id === d.s.id)) return { ok: false, why: "exists" };
+  let p = S.findIndex(x => x.date > d.s.date); if (p < 0) p = S.length; S.splice(p, 0, JSON.parse(JSON.stringify(d.s)));
+  const A = avgsOf(d.cid), same = (a, b) => a.key === b.key && a.date === b.date && String(a.ids) === String(b.ids);
+  const cand = []; all.filter(x => x.type === "solve" && x.data.cid === d.cid).forEach(x => (x.data.avgs || []).forEach(a => { if (a.ids && !A.some(b => same(a, b)) && !cand.some(b => same(a, b))) cand.push(a); }));
+  cand.forEach(a => {
+    if (a.ids.every(i => S.some(s => s.id === i))) A.push(JSON.parse(JSON.stringify(a)));
+    else all.forEach(x => { if (x !== it && x.type === "solve" && x.data.cid === d.cid && a.ids.includes(x.data.s.id)) { x.data.avgs = x.data.avgs || []; if (!x.data.avgs.some(b => same(a, b))) x.data.avgs.push(JSON.parse(JSON.stringify(a))); } });   /* todavía falta otro solve del promedio: queda guardado en él */
+  });
+  delSeq++; recomputeAvgs(d.cid); return { ok: true };
+});
+window.sqTrash.reg("cat", it => {
+  const d = it.data; if (D.cats.some(x => x.id === d.cat.id)) return { ok: false, why: "exists" };
+  D.cats.splice(Math.min(it.idx == null ? D.cats.length : it.idx, D.cats.length), 0, d.cat);
+  D.solves[d.cat.id] = d.s || []; D.avgs[d.cat.id] = d.a || []; if (d.p && d.p.length) D.pending[d.cat.id] = d.p; save(); return { ok: true };
+});
 function delCat(id) {
   const idx = D.cats.findIndex(x => x.id === id); if (idx < 0) return; const cat = D.cats[idx], data = { s: D.solves[id], a: D.avgs[id], p: D.pending[id] };
+  const tid = window.sqTrash.add("cat", cat.name, { cat, s: data.s || [], a: data.a || [], p: data.p || [] }, { n: (data.s || []).length, idx });
   D.cats.splice(idx, 1); delete D.solves[id]; delete D.avgs[id]; delete D.pending[id]; save();
   if (cur && cur.id === id) window.sqGo("timer"); else renderGrid();
-  toast2("Categoría «" + cat.name + "» borrada", "Deshacer", () => { D.cats.splice(Math.min(idx, D.cats.length), 0, cat); if (data.s) D.solves[id] = data.s; if (data.a) D.avgs[id] = data.a; if (data.p) D.pending[id] = data.p; save(); if (!cur) renderGrid(); toast("Categoría recuperada."); });
+  toast2("Categoría «" + cat.name + "» borrada", "Deshacer", () => { window.sqTrash.drop(tid); D.cats.splice(Math.min(idx, D.cats.length), 0, cat); if (data.s) D.solves[id] = data.s; if (data.a) D.avgs[id] = data.a; if (data.p) D.pending[id] = data.p; save(); if (!cur) renderGrid(); toast("Categoría recuperada."); });
 }
 /* Mejor promedio de n resoluciones consecutivas cualquiera (ventana deslizante con lista ordenada: rápido aunque haya miles de solves) */
 function windowsBest(S, kind, n) {
@@ -3983,6 +4363,401 @@ window.sqVs = { route, setLang };
 route(window.sqView, window.sqSub);
 })();
 
+</script>
+
+<script type="text/sq-app">
+/* Square-Q · Aprender métodos: trabaja sobre las carpetas del entrenador (mismo archivo para aprender y practicar) */
+(function () {
+"use strict";
+const KEY = "squareq_learn_v2", $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const lg = () => window.sqLangNow || "es";
+const U = {
+  es: { t: "Aprender métodos", sub: "Usa las mismas carpetas del entrenador: aprendé cada algoritmo, marcá cuáles ya sabés y seguí tu objetivo diario.", home: "← Inicio", meth: "← Métodos",
+    empty: "Todavía no tenés métodos. Cargá un archivo o agregá una carpeta pre-cargada: queda disponible acá y en el entrenador.", open: "Abrir",
+    casesN: n => `${n} ${n === 1 ? "caso" : "casos"}`, daysN: n => `${n} ${n === 1 ? "día" : "días"}`, known: (a, b) => `${a} de ${b} sabidos`, today: (a, b) => `Hoy: ${a} de ${b}`,
+    addT: "Agregar un método", addHint: "Es el mismo archivo que usa el entrenador (una carpeta exportada). Lo cargues donde lo cargues, queda en las dos apps.", load: "Cargar archivo…", bad: "Ese archivo no es una carpeta válida del entrenador.", okl: n => `✔ Agregado (${n})`, preT: "Carpetas pre-cargadas", add: "Agregar", have: "Ya la tenés",
+    goalT: "Objetivo diario", gLearn: "Aprender", gPerDay: "por día", gUntil: "Terminar el", pace: (n, d, k) => k === 0 ? `Con ${n} por día terminás hoy.` : `Con ${n} por día terminás el ${d} (en ${u("daysN")(k)}).`, need: (n, d) => `Para terminar el ${d} aprendés ${n} por día.`, pickDate: "Elegí una fecha para calcular cuántos te tocan por día.", late: "Esa fecha ya pasó: elegí otra.",
+    complete: "¡Terminaste este método! 🎉", metToday: "¡Cumpliste lo de hoy! ✔", missing: n => `Te faltan ${n} para cumplir hoy.`, next: n => `Aprender los siguientes (${n})`, more1: "Aprender 1 más", reviewToday: n => `Repasar los de hoy (${n})`,
+    behind: (n, k) => `⚠ Vas atrasado: ${u("casesN")(n)} (≈ ${u("daysN")(k)}) respecto de tu meta.`, carry: "Lo que no aprendés pasa al día siguiente y va primero, sin superar tu límite diario. Para ponerte al día usá «Aprender 1 más».", ahead: n => `Vas adelantado ${u("casesN")(n)} ✔`, onTrack: "Vas al día con tu meta ✔", plan: (a, b) => `Fin planeado: ${a} · A tu ritmo: ${b}`, behindShort: n => `Atrasado: ${u("casesN")(n)}`,
+    lessonT: "Lección", review: "Incluir los que ya sé (repaso)", start: n => `Iniciar lección (${n})`, nothing: "No hay casos para aprender con este orden y estos tags.",
+    tagsT: "Orden y tags", tagsHint: "Aprendés en este orden. Un caso con varios tags se aprende en el primero de la lista que tenga, pero cada tag cuenta todos sus casos. Quitá los tags que no te sirvan o aprendé uno solo con ▶.", notag: "Sin tag", up: "Subir", down: "Bajar", rm: "Quitar del plan", only: "Aprender solo este tag", removed: "Tags quitados", restore: "Volver a agregar", inPrev: n => `${n} ya van en tags de más arriba`,
+    casesT: "Casos", see: "Ver", out: n => `${u("casesN")(n)} quedan fuera del plan porque sus tags están quitados.`, isKnown: "Lo sé",
+    histT: "Historial (últimos 10 días)", todayL: "Hoy", yestL: "Ayer", none: "Sin casos", reviewDay: "Repasar",
+    del: "Eliminar", deleted: n => `«${n}» eliminado`, undo: "Deshacer",
+    dup: "Duplicar", copySfx: " (copia)", uMarked: "Marcado como sabido", uUnmarked: "Desmarcado", uNoteDel: "Nota borrada", uTagRm: n => `Tag «${n}» quitado del plan`, uEdit: "Cambios guardados",
+    prT: "Hoja para imprimir / PDF", prHint: "Armá una hoja con los algoritmos del método, en el orden de tus tags. En el diálogo de impresión elegí «Guardar como PDF».", prGen: "Incluir generador", prCm: "Incluir comentarios", prNotes: "Incluir mis notas", prPend: "Solo los que todavía no sé", prBtn: "Imprimir / guardar PDF", prOk: "Sé",
+    keys: "Atajos: ← → mover · Espacio = ya lo sé y seguir · N = nota nueva · E = editar · Ctrl+Enter = guardar", min: n => n < 1 ? "<1 min" : `${n} min`, studyT: (a, b) => `Estudiaste ${a} hoy · ${b} en 10 días`, rate: r => `Ritmo: ${r} casos por hora`,
+    crT: "Agregar un método", crPre: "Pre-cargado", crFile: "Desde archivo", crEmpty: "Vacío", preNone: "No se pudieron cargar ahora (sin conexión, o la página está abierta como archivo local).", preEmpty: "Todavía no hay carpetas pre-cargadas. ¡Pronto!", preHint: "Son métodos ya armados (sin imágenes ni comentarios, solo los casos). Al agregarlo queda también en el entrenador.", crName: "Nombre del método", crPuz: "Puzzle / categoría", crDo: "Crear", crHint: "Después sumás los casos desde el entrenador.", noCases: "Este método todavía no tiene casos.", goTrainer: "Agregar casos en el entrenador", tdLeft: (n, a, b) => `Te faltan ${u("casesN")(n)} hoy (${a} de ${b})`, tdDone: (a, b) => `Hoy ${a} de ${b} ✔`,
+    crTr: "Del entrenador", trHint: "Carpetas del entrenador que no están en Aprender.", showL: "Mostrar en Aprender", onlyL: "Solo en Aprender", toTrainer: "Pasar al entrenador", nMeths: n => `${n} métodos`, hiddenL: n => `«${n}» quitado de Aprender (sigue en el entrenador)`, goTrainerOwn: "Pasar al entrenador y agregar casos", prImg: "Incluir imágenes",
+    exit: "← Salir", gen: "Se genera con", cvis: "Comentario visible", chid: "Comentario oculto", pitT: "Notas", pitHint: "Solo viven acá: no cambian nada en el entrenador.", nph: "Cómo reconocerlo, patrones, secuencias…", addNote: "Nueva nota", delNote: "Borrar nota",
+    prev: "← Anterior", skip: "Todavía no →", knowGo: "Ya lo sé ✓ y seguir", nextc: "Siguiente →", knows: "✔ Ya lo sabés", unknow: "quitar", copy: "Copiar", copied: "¡Copiado!", finT: "¡Lección terminada!", finTxt: n => `Marcaste ${n} como sabidos en esta lección.`, backM: "Volver al método",
+    edit: "Editar", save: "Guardar", cancel: "Cancelar", fName: "Nombre", fTags: "Tags (separados por coma)", fAlg: "Algoritmo", fGen: "Generador (mezcla)", fGenHint: "Vacío = se usa el inverso del algoritmo.", useInv: "Usar el inverso", fImg: "Imagen", rmImg: "Quitar imagen", imgBad: "No se pudo leer esa imagen.", warn: "Ojo: ", cantInv: "No se pudo invertir el algoritmo: revisá la notación o escribí el generador a mano.", needAlg: "Falta el algoritmo.", editHint: "Los cambios se guardan en el caso: también cambian en el entrenador." },
+  en: { t: "Learn methods", sub: "Uses the same folders as the trainer: learn each algorithm, mark the ones you know and follow your daily goal.", home: "← Home", meth: "← Methods",
+    empty: "You have no methods yet. Load a file or add a pre-loaded folder: it will be available here and in the trainer.", open: "Open",
+    casesN: n => `${n} ${n === 1 ? "case" : "cases"}`, daysN: n => `${n} ${n === 1 ? "day" : "days"}`, known: (a, b) => `${a} of ${b} known`, today: (a, b) => `Today: ${a} of ${b}`,
+    addT: "Add a method", addHint: "It is the same file the trainer uses (an exported folder). Wherever you load it, it ends up in both apps.", load: "Load file…", bad: "That file is not a valid trainer folder.", okl: n => `✔ Added (${n})`, preT: "Pre-loaded folders", add: "Add", have: "You already have it",
+    goalT: "Daily goal", gLearn: "Learn", gPerDay: "per day", gUntil: "Finish on", pace: (n, d, k) => k === 0 ? `At ${n} per day you finish today.` : `At ${n} per day you finish on ${d} (in ${u("daysN")(k)}).`, need: (n, d) => `To finish on ${d} you learn ${n} per day.`, pickDate: "Pick a date to work out how many you need per day.", late: "That date has passed: pick another.",
+    complete: "You finished this method! 🎉", metToday: "You hit today's goal! ✔", missing: n => `${n} to go to hit today's goal.`, next: n => `Learn the next ones (${n})`, more1: "Learn 1 more", reviewToday: n => `Review today's (${n})`,
+    behind: (n, k) => `⚠ You are behind: ${u("casesN")(n)} (≈ ${u("daysN")(k)}) against your goal.`, carry: "What you don't learn moves to the next day and goes first, without going over your daily limit. To catch up use “Learn 1 more”.", ahead: n => `You are ahead by ${u("casesN")(n)} ✔`, onTrack: "You are on track with your goal ✔", plan: (a, b) => `Planned finish: ${a} · At your pace: ${b}`, behindShort: n => `Behind: ${u("casesN")(n)}`,
+    lessonT: "Lesson", review: "Include the ones I know (review)", start: n => `Start lesson (${n})`, nothing: "There are no cases to learn with this order and these tags.",
+    tagsT: "Order and tags", tagsHint: "You learn in this order. A case with several tags is learned under the first one in the list that it has, but each tag counts all of its cases. Remove tags you don't need or learn a single one with ▶.", notag: "No tag", up: "Move up", down: "Move down", rm: "Remove from plan", only: "Learn only this tag", removed: "Removed tags", restore: "Add back", inPrev: n => `${n} already covered by tags above`,
+    casesT: "Cases", see: "View", out: n => `${u("casesN")(n)} are outside the plan because their tags are removed.`, isKnown: "I know it",
+    histT: "History (last 10 days)", todayL: "Today", yestL: "Yesterday", none: "No cases", reviewDay: "Review",
+    del: "Delete", deleted: n => `“${n}” deleted`, undo: "Undo",
+    dup: "Duplicate", copySfx: " (copy)", uMarked: "Marked as known", uUnmarked: "Unmarked", uNoteDel: "Note deleted", uTagRm: n => `Tag “${n}” removed from the plan`, uEdit: "Changes saved",
+    prT: "Printable sheet / PDF", prHint: "Build a sheet with the method's algorithms, in your tag order. In the print dialog choose “Save as PDF”.", prGen: "Include generator", prCm: "Include comments", prNotes: "Include my notes", prPend: "Only the ones I don't know yet", prBtn: "Print / save PDF", prOk: "Know",
+    keys: "Shortcuts: ← → move · Space = I know it, next · N = new note · E = edit · Ctrl+Enter = save", min: n => n < 1 ? "<1 min" : `${n} min`, studyT: (a, b) => `You studied ${a} today · ${b} in 10 days`, rate: r => `Pace: ${r} cases per hour`,
+    crT: "Add a method", crPre: "Pre-loaded", crFile: "From file", crEmpty: "Empty", preNone: "They could not be loaded now (offline, or the page is open as a local file).", preEmpty: "There are no pre-loaded folders yet. Coming soon!", preHint: "These are ready-made methods (no images or comments, just the cases). Adding one also puts it in the trainer.", crName: "Method name", crPuz: "Puzzle / category", crDo: "Create", crHint: "Then you add the cases from the trainer.", noCases: "This method has no cases yet.", goTrainer: "Add cases in the trainer", tdLeft: (n, a, b) => `${u("casesN")(n)} to go today (${a} of ${b})`, tdDone: (a, b) => `Today ${a} of ${b} ✔`,
+    crTr: "From the trainer", trHint: "Trainer folders that are not in Learn.", showL: "Show in Learn", onlyL: "Only in Learn", toTrainer: "Move to the trainer", nMeths: n => `${n} methods`, hiddenL: n => `“${n}” removed from Learn (still in the trainer)`, goTrainerOwn: "Move to the trainer and add cases", prImg: "Include images",
+    exit: "← Exit", gen: "Generated by", cvis: "Visible comment", chid: "Hidden comment", pitT: "Notes", pitHint: "They only live here: they change nothing in the trainer.", nph: "How to recognize it, patterns, sequences…", addNote: "New note", delNote: "Delete note",
+    prev: "← Previous", skip: "Not yet →", knowGo: "I know it ✓ next", nextc: "Next →", knows: "✔ You know it", unknow: "remove", copy: "Copy", copied: "Copied!", finT: "Lesson finished!", finTxt: n => `You marked ${n} as known in this lesson.`, backM: "Back to the method",
+    edit: "Edit", save: "Save", cancel: "Cancel", fName: "Name", fTags: "Tags (comma separated)", fAlg: "Algorithm", fGen: "Generator (scramble)", fGenHint: "Empty = the inverse of the algorithm is used.", useInv: "Use the inverse", fImg: "Image", rmImg: "Remove image", imgBad: "That image could not be read.", warn: "Careful: ", cantInv: "The algorithm could not be inverted: check the notation or type the generator by hand.", needAlg: "The algorithm is missing.", editHint: "Changes are saved in the case itself: they change in the trainer too." },
+  pt: { t: "Aprender métodos", sub: "Usa as mesmas pastas do treinador: aprenda cada algoritmo, marque os que já sabe e siga sua meta diária.", home: "← Início", meth: "← Métodos",
+    empty: "Você ainda não tem métodos. Carregue um arquivo ou adicione uma pasta pré-carregada: fica disponível aqui e no treinador.", open: "Abrir",
+    casesN: n => `${n} ${n === 1 ? "caso" : "casos"}`, daysN: n => `${n} ${n === 1 ? "dia" : "dias"}`, known: (a, b) => `${a} de ${b} sabidos`, today: (a, b) => `Hoje: ${a} de ${b}`,
+    addT: "Adicionar um método", addHint: "É o mesmo arquivo que o treinador usa (uma pasta exportada). Onde quer que você carregue, fica nos dois apps.", load: "Carregar arquivo…", bad: "Esse arquivo não é uma pasta válida do treinador.", okl: n => `✔ Adicionado (${n})`, preT: "Pastas pré-carregadas", add: "Adicionar", have: "Você já tem",
+    goalT: "Meta diária", gLearn: "Aprender", gPerDay: "por dia", gUntil: "Terminar em", pace: (n, d, k) => k === 0 ? `Com ${n} por dia você termina hoje.` : `Com ${n} por dia você termina em ${d} (em ${u("daysN")(k)}).`, need: (n, d) => `Para terminar em ${d} você aprende ${n} por dia.`, pickDate: "Escolha uma data para calcular quantos você precisa por dia.", late: "Essa data já passou: escolha outra.",
+    complete: "Você terminou este método! 🎉", metToday: "Você cumpriu a meta de hoje! ✔", missing: n => `Faltam ${n} para cumprir hoje.`, next: n => `Aprender os próximos (${n})`, more1: "Aprender mais 1", reviewToday: n => `Revisar os de hoje (${n})`,
+    behind: (n, k) => `⚠ Você está atrasado: ${u("casesN")(n)} (≈ ${u("daysN")(k)}) em relação à sua meta.`, carry: "O que você não aprende passa para o dia seguinte e vai primeiro, sem passar do seu limite diário. Para se atualizar use «Aprender mais 1».", ahead: n => `Você está adiantado ${u("casesN")(n)} ✔`, onTrack: "Você está em dia com sua meta ✔", plan: (a, b) => `Fim planejado: ${a} · No seu ritmo: ${b}`, behindShort: n => `Atrasado: ${u("casesN")(n)}`,
+    lessonT: "Lição", review: "Incluir os que já sei (revisão)", start: n => `Iniciar lição (${n})`, nothing: "Não há casos para aprender com esta ordem e estes tags.",
+    tagsT: "Ordem e tags", tagsHint: "Você aprende nesta ordem. Um caso com vários tags é aprendido no primeiro da lista que ele tiver, mas cada tag conta todos os seus casos. Remova os tags que não servem ou aprenda só um com ▶.", notag: "Sem tag", up: "Subir", down: "Descer", rm: "Remover do plano", only: "Aprender só este tag", removed: "Tags removidos", restore: "Adicionar de novo", inPrev: n => `${n} já estão em tags acima`,
+    casesT: "Casos", see: "Ver", out: n => `${u("casesN")(n)} ficam fora do plano porque seus tags foram removidos.`, isKnown: "Eu sei",
+    histT: "Histórico (últimos 10 dias)", todayL: "Hoje", yestL: "Ontem", none: "Sem casos", reviewDay: "Revisar",
+    del: "Excluir", deleted: n => `«${n}» excluído`, undo: "Desfazer",
+    dup: "Duplicar", copySfx: " (cópia)", uMarked: "Marcado como sabido", uUnmarked: "Desmarcado", uNoteDel: "Nota apagada", uTagRm: n => `Tag «${n}» removido do plano`, uEdit: "Mudanças salvas",
+    prT: "Folha para imprimir / PDF", prHint: "Monte uma folha com os algoritmos do método, na ordem dos seus tags. Na janela de impressão escolha «Salvar como PDF».", prGen: "Incluir gerador", prCm: "Incluir comentários", prNotes: "Incluir minhas notas", prPend: "Só os que ainda não sei", prBtn: "Imprimir / salvar PDF", prOk: "Sei",
+    keys: "Atalhos: ← → mover · Espaço = já sei, seguir · N = nota nova · E = editar · Ctrl+Enter = salvar", min: n => n < 1 ? "<1 min" : `${n} min`, studyT: (a, b) => `Você estudou ${a} hoje · ${b} em 10 dias`, rate: r => `Ritmo: ${r} casos por hora`,
+    crT: "Adicionar um método", crPre: "Pré-carregado", crFile: "De um arquivo", crEmpty: "Vazio", preNone: "Não foi possível carregar agora (sem conexão, ou a página está aberta como arquivo local).", preEmpty: "Ainda não há pastas pré-carregadas. Em breve!", preHint: "São métodos já prontos (sem imagens nem comentários, só os casos). Ao adicionar, fica também no treinador.", crName: "Nome do método", crPuz: "Puzzle / categoria", crDo: "Criar", crHint: "Depois você adiciona os casos no treinador.", noCases: "Este método ainda não tem casos.", goTrainer: "Adicionar casos no treinador", tdLeft: (n, a, b) => `Faltam ${u("casesN")(n)} hoje (${a} de ${b})`, tdDone: (a, b) => `Hoje ${a} de ${b} ✔`,
+    crTr: "Do treinador", trHint: "Pastas do treinador que não estão em Aprender.", showL: "Mostrar em Aprender", onlyL: "Só em Aprender", toTrainer: "Passar ao treinador", nMeths: n => `${n} métodos`, hiddenL: n => `«${n}» removido de Aprender (continua no treinador)`, goTrainerOwn: "Passar ao treinador e adicionar casos", prImg: "Incluir imagens",
+    exit: "← Sair", gen: "Gerado por", cvis: "Comentário visível", chid: "Comentário oculto", pitT: "Notas", pitHint: "Só vivem aqui: não mudam nada no treinador.", nph: "Como reconhecer, padrões, sequências…", addNote: "Nova nota", delNote: "Apagar nota",
+    prev: "← Anterior", skip: "Ainda não →", knowGo: "Já sei ✓ e seguir", nextc: "Próximo →", knows: "✔ Você já sabe", unknow: "remover", copy: "Copiar", copied: "Copiado!", finT: "Lição concluída!", finTxt: n => `Você marcou ${n} como sabidos nesta lição.`, backM: "Voltar ao método",
+    edit: "Editar", save: "Salvar", cancel: "Cancelar", fName: "Nome", fTags: "Tags (separados por vírgula)", fAlg: "Algoritmo", fGen: "Gerador (embaralhamento)", fGenHint: "Vazio = usa-se o inverso do algoritmo.", useInv: "Usar o inverso", fImg: "Imagem", rmImg: "Remover imagem", imgBad: "Não foi possível ler essa imagem.", warn: "Atenção: ", cantInv: "Não foi possível inverter o algoritmo: confira a notação ou escreva o gerador à mão.", needAlg: "Falta o algoritmo.", editHint: "As mudanças são salvas no próprio caso: também mudam no treinador." }
+};
+const u = k => (U[lg()] || U.es)[k];
+
+/* ---- datos propios (squareq_ entra en «Descargar todo»); nada de esto toca los casos del entrenador ---- */
+let S = { f: {}, own: [], off: [] };
+try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.f && typeof j.f === "object") S = j; } catch (e) { if (window.sqRescue) window.sqRescue(KEY); }
+S.own = Array.isArray(S.own) ? S.own : []; S.off = Array.isArray(S.off) ? S.off : [];   // own = métodos solo de Aprender · off = carpetas del entrenador que Aprender no muestra
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const G = id => { const g = S.f[id] = S.f[id] || {}; g.known = g.known || {}; g.notes = g.notes || {}; g.order = g.order || []; g.off = g.off || []; g.time = g.time || {}; g.goal = g.goal || { mode: "day", n: 5, until: "", start: 0 }; return g; };
+const D = () => window.sqDojo, folders = () => (D() ? D().folders().filter(f => !S.off.includes(f.id)) : []).concat(S.own), isOwn = f => S.own.some(x => x.id === f.id), getF = id => folders().find(f => f.id === id);
+const ck = c => String(c.created), lc = s => String(s).toLowerCase();
+const dk = t => { const d = new Date(t); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); };
+const day0 = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+const dd = (a, b) => Math.round((b - a) / 864e5);
+const ui = { m: "", ls: null, msg: "", review: false, open: false, edit: false, hd: {}, cur: null, add: "", auto: null, pr: { gen: true, cm: false, notes: true, pend: false, img: true } };
+const tkeys = c => (c.tags.length ? c.tags : [""]).map(lc);
+
+function tagInfo(f) {
+  const keys = [], name = {}, count = {};
+  f.cases.forEach(c => (c.tags.length ? c.tags : [""]).forEach(t => { const k = lc(t); if (!(k in count)) { keys.push(k); name[k] = t; count[k] = 0; } count[k]++; }));
+  return { keys, name, count };
+}
+function scope(f) {
+  const g = G(f.id), info = tagInfo(f), off = g.off.filter(k => info.keys.includes(k)), order = g.order.filter(k => info.keys.includes(k) && !off.includes(k));
+  info.keys.forEach(k => { if (!order.includes(k) && !off.includes(k)) order.push(k); });
+  const items = []; let out = 0;
+  f.cases.forEach((c, i) => { const gi = order.findIndex(k => tkeys(c).includes(k)); if (gi < 0) { out++; return; } items.push({ c, k: ck(c), gi, i }); });
+  items.sort((a, b) => a.gi - b.gi || a.i - b.i);
+  return { items, order, off, info, out };
+}
+/* Meta: el cupo diario es fijo (no se pasa nunca). Lo que no aprendés queda primero en la fila y se corre al día siguiente;
+   el atraso = lo que debías llevar aprendido hasta ayer menos lo que llevás. */
+function calc(f, sc) {
+  const g = G(f.id), gl = g.goal, now = Date.now(), t0 = dk(now), today0 = day0(now);
+  if (!gl.start) gl.start = now;
+  const s0 = day0(gl.start), kn = f.cases.map(c => g.known[ck(c)]).filter(Boolean), pend = sc.items.filter(x => !g.known[x.k]).length;
+  const dt = kn.filter(ts => dk(ts) === t0).length, since = kn.filter(ts => ts >= s0).length, total = since + pend, D0 = Math.max(0, dd(s0, today0));
+  const dated = gl.mode === "date" && !!gl.until; let per, until = 0, late = false;
+  if (dated) { const [y, m, d] = gl.until.split("-").map(Number); until = new Date(y, m - 1, d).getTime(); late = until < today0; per = Math.max(1, Math.ceil(total / Math.max(1, dd(s0, until) + 1))); }
+  else per = Math.max(1, gl.n | 0);
+  const expected = Math.min(per * D0, total), before = since - dt, behind = Math.max(0, expected - before), ahead = Math.max(0, before - expected);
+  const left = Math.min(pend, Math.max(0, per - dt)), days = pend <= left ? 0 : Math.ceil((pend - left) / per);
+  const planned = dated ? until : addDays(s0, Math.max(0, Math.ceil(total / per) - 1));
+  return { pend, dt, per, late, days, dated, left, behind, ahead, planned, eta: addDays(today0, days) };
+}
+const fdate = t => new Date(t).toLocaleDateString(lg(), { day: "numeric", month: "short", year: "numeric" });
+const back = (txt, fn) => { const a = el("a", null, txt); a.href = "#"; a.style.cssText = "display:inline-block;font-size:.9rem;color:var(--muted);padding:10px 6px 10px 0"; a.onclick = e => { e.preventDefault(); fn(); }; return a; };
+const bar = (a, b) => { const d = el("div", "lr-bar"), i = el("i"); i.style.width = (b ? Math.min(100, Math.round(a / b * 100)) : 0) + "%"; d.append(i); return d; };
+const btn = (txt, fn, cls, title) => { const b = el("button", cls || "", txt); b.onclick = fn; if (title) { b.title = title; b.setAttribute("aria-label", title); } return b; };
+const nameOf = (info, k) => k === "" ? u("notag") : info.name[k];
+const learnedOn = (f, g, key) => f.cases.filter(c => g.known[ck(c)] && dk(g.known[ck(c)]) === key).sort((a, b) => g.known[ck(a)] - g.known[ck(b)]).map(c => ({ k: ck(c), c }));
+
+const undoable = (msg, fn) => { try { $("toastUndo").textContent = u("undo"); D().toast(msg, fn); } catch (e) {} };
+const fmin = s => u("min")(Math.round(s / 60));
+function addMethod(fd, where, keep) {
+  if (where === "learn") { const c = D().make(fd, keep), n0 = c.name; for (let k = 2; folders().some(x => x.name.toLowerCase() === c.name.toLowerCase()); k++) c.name = n0 + " (" + k + ")"; S.own.push(c); save(); return c.id; }
+  return D().add(fd, keep);
+}
+function toTrainer(f) { if (!D().adopt(f)) return false; S.own = S.own.filter(x => x.id !== f.id); save(); return true; }
+function dup(f) {
+  const src = JSON.parse(JSON.stringify(f)); src.name = f.name + u("copySfx"); const id = addMethod(src, isOwn(f) ? "learn" : "both", false), g = G(f.id), n = G(id);
+  n.known = JSON.parse(JSON.stringify(g.known)); n.notes = JSON.parse(JSON.stringify(g.notes)); n.order = g.order.slice(); n.off = g.off.slice(); n.goal = Object.assign({}, g.goal, { start: Date.now() }); save();
+  window.sqGo("learn/" + id);
+}
+function markGo() {
+  const c = ui.cur, L = ui.ls; if (!c || !L) return; const { k, g } = c, had = !!g.known[k], i0 = L.i;
+  if (!had) { g.known[k] = Date.now(); L.marked++; undoable(u("uMarked"), () => { delete g.known[k]; L.marked = Math.max(0, L.marked - 1); save(); if (ui.ls === L) { L.i = i0; ui.edit = false; } render(); }); }
+  save(); step(1);
+}
+function addNote(ci) { const c = ui.cur; if (!c) return; (c.g.notes[c.k] = c.g.notes[c.k] || []).push({ c: ci, x: "" }); save(); render(); const t = $("viewLearn").querySelectorAll(".lr-pit textarea"); if (t.length) t[t.length - 1].focus(); }
+function printSheet(f, sc, o) {
+  document.querySelectorAll("#lrPrint").forEach(x => x.remove());
+  const g = G(f.id), P = el("div"); P.id = "lrPrint";
+  P.append(el("h1", null, f.name), el("div", "lr-pmeta", `${D().catName(f)} · ${new Date().toLocaleDateString(lg())}`));
+  sc.order.forEach((k, gi) => {
+    const rows = sc.items.filter(x => x.gi === gi && (!o.pend || !g.known[x.k])); if (!rows.length) return;
+    const pic = o.img && rows.some(x => x.c.img);   // la columna de imagen solo aparece si hay alguna en el grupo
+    P.append(el("h2", null, `${nameOf(sc.info, k)} · ${rows.length}`));
+    const tb = el("table"), hr = el("tr"), cols = [u("prOk"), u("fName"), u("fAlg")].concat(pic ? [u("fImg")] : [], o.gen ? [u("gen")] : [], o.cm ? [u("cvis") + " / " + u("chid")] : [], o.notes ? [u("pitT")] : []);
+    cols.forEach(c => hr.append(el("th", null, c))); tb.append(hr);
+    rows.forEach(x => {
+      const tr = el("tr"), cs = [[g.known[x.k] ? "☑" : "☐"], [x.c.name || "—"], [x.c.alg, "m"]].concat(pic ? [[x.c.img || "", "img"]] : [], o.gen ? [[D().base(f, x.c), "m"]] : [], o.cm ? [[[x.c.vis, x.c.hid].filter(Boolean).join(" · ")]] : [], o.notes ? [[(g.notes[x.k] || []).map(n => n.x).filter(Boolean).join(" · ")]] : []);
+      cs.forEach(([t, c]) => { const td = el("td", c === "img" ? "" : c || ""); if (c === "img") { if (t) { const im = el("img"); im.src = t; im.alt = x.c.name || ""; td.append(im); } } else td.textContent = t; tr.append(td); }); tb.append(tr);
+    });
+    P.append(tb);
+  });
+  document.body.append(P); const done = () => { P.remove(); removeEventListener("afterprint", done); }; addEventListener("afterprint", done);
+  Promise.all([...P.querySelectorAll("img")].map(i => (i.decode ? i.decode().catch(() => {}) : 0))).then(() => setTimeout(() => print(), 60));   // espera a que carguen las imágenes
+}
+async function del(f) {
+  const leave = () => { if (ui.m === f.id) window.sqGo("learn"); else render(); };
+  if (isOwn(f)) {   // solo existe en Aprender: va a la papelera
+    const i = S.own.findIndex(x => x.id === f.id), tid = window.sqTrash.add("learnFolder", f.name, f, { n: f.cases.length, idx: i }); S.own.splice(i, 1); save(); leave();
+    undoable(u("deleted")(f.name), () => { window.sqTrash.drop(tid); S.own.splice(Math.min(i, S.own.length), 0, f); save(); render(); }); return;
+  }
+  const ch = await window.sqChoose("del-learn", f.name); if (!ch) return;
+  if (ch === "learn") { S.off.push(f.id); save(); leave(); undoable(u("hiddenL")(f.name), () => { S.off = S.off.filter(x => x !== f.id); save(); render(); }); return; }
+  const undo = D().remove(f.id); if (!undo) return; leave();
+  undoable(u("deleted")(f.name), () => { undo(); render(); });
+}
+function render() {
+  const R = $("viewLearn"); if (!R) return; R.textContent = "";
+  if (!ui.m) return library(R);
+  const f = getF(ui.m); if (!f) { window.sqGo("learn"); return; }
+  if (ui.ls) return lesson(R, f);
+  method(R, f);
+}
+function library(R) {
+  R.append(back(u("home"), () => window.sqGo("home")), el("h1", null, u("t")), el("p", "sub", u("sub")));
+  const fs = folders(); if (!fs.length) R.append(el("p", "meta", u("empty")));
+  fs.forEach(f => {
+    const sc = scope(f), c = calc(f, sc), kn = sc.items.length - c.pend, p = el("section", "panel");
+    p.append(el("b", null, f.name), el("div", "meta", `${D().catName(f)} · ${u("casesN")(f.cases.length)} · ${u("known")(kn, sc.items.length)}${isOwn(f) ? " · " + u("onlyL") : ""}`), bar(kn, sc.items.length));
+    if (c.pend) p.append(el("div", "meta", u("today")(c.dt, c.per)));
+    if (c.behind && c.pend) { const w = el("div", "meta", u("behindShort")(c.behind)); w.style.color = "var(--warn)"; p.append(w); }
+    const r = el("div", "row"); r.append(btn(u("open"), () => window.sqGo("learn/" + f.id), "main"), btn(u("dup"), () => dup(f), "small"), btn(u("del"), () => del(f), "small err")); if (isOwn(f)) r.append(btn(u("toTrainer"), () => { toTrainer(f); render(); }, "small")); p.append(r); R.append(p);
+  });
+  const hid = D().folders().filter(f => S.off.includes(f.id)); if (ui.add === "tr" && !hid.length) ui.add = "";
+  const p = el("section", "panel"), tabs = el("div", "row"), msg = el("div", "meta", ui.msg); ui.msg = "";
+  const ask = async n => (await window.sqChoose("add-learn", n)) || "both";
+  p.append(el("h3", null, u("crT")));
+  [["pre", "crPre"], ["file", "crFile"], ["empty", "crEmpty"]].concat(hid.length ? [["tr", "crTr"]] : []).forEach(([k, lb]) => { const b = btn(u(lb), () => { ui.add = ui.add === k ? "" : k; render(); }, "small"); b.setAttribute("aria-pressed", String(ui.add === k)); tabs.append(b); });
+  p.append(tabs);
+  if (ui.add === "pre") {
+    const pre = D().pre(); p.append(el("div", "meta", u("preHint")));
+    if (pre === null) p.append(el("div", "meta", u("preNone"))); else if (!pre.length) p.append(el("div", "meta", u("preEmpty")));
+    else pre.forEach(z => { const row = el("div", "lr-tag"), have = fs.some(x => x.name.toLowerCase() === z.name.toLowerCase()), n = el("span", "grow", `${z.name} · ${u("casesN")(z.cases.length)}`), b = btn(have ? u("have") : u("add"), async () => { const w = await ask(z.name); window.sqGo("learn/" + addMethod(z, w, false)); }, "small"); b.disabled = have; row.append(n, b); p.append(row); });
+  } else if (ui.add === "file") {
+    const fi = el("input"), r = el("div", "row"); fi.type = "file"; fi.accept = ".json,application/json"; fi.className = "hidden"; p.append(el("div", "meta", u("addHint")));
+    fi.onchange = async () => { const x = fi.files[0]; fi.value = ""; if (!x) return; try { const l = D().parse(JSON.parse(await x.text())); if (!l.length) throw 0; const w = await ask(l.length === 1 ? l[0].name : u("nMeths")(l.length)); l.forEach(z => addMethod(z, w, true)); ui.msg = u("okl")(l.length); render(); } catch (e) { msg.textContent = u("bad"); msg.style.color = "var(--warn)"; } };
+    r.append(btn(u("load"), () => fi.click(), "main"), fi); p.append(r);
+  } else if (ui.add === "empty") {
+    const nm = el("input"), sel = el("select"), r = el("div", "row"); nm.placeholder = u("crName"); nm.maxLength = 60; nm.setAttribute("aria-label", u("crName")); sel.setAttribute("aria-label", u("crPuz"));
+    D().cats().forEach(c => { const o = el("option", null, c.name); o.value = c.id; sel.append(o); });
+    const go = async () => { const v = nm.value.trim(); if (!v) { nm.focus(); return; } const w = await ask(v); window.sqGo("learn/" + addMethod({ name: v, cat: sel.value, cases: [] }, w, false)); };
+    nm.onkeydown = e => { if (e.key === "Enter") go(); }; r.append(btn(u("crDo"), go, "main")); p.append(el("div", "meta", u("crHint")), nm, sel, r);
+  } else if (ui.add === "tr") {
+    p.append(el("div", "meta", u("trHint")));
+    hid.forEach(z => { const row = el("div", "lr-tag"), n = el("span", "grow", `${z.name} · ${u("casesN")(z.cases.length)}`); row.append(n, btn(u("showL"), () => { S.off = S.off.filter(x => x !== z.id); save(); render(); }, "small")); p.append(row); });
+  }
+  p.append(msg);
+  R.append(p);
+}
+function startLesson(f, items) { if (!items.length) return; ui.ls = { f: f.id, ids: items.map(x => x.k), i: 0, marked: 0 }; ui.edit = false; render(); scrollTo(0, 0); }
+function method(R, f) {
+  const g = G(f.id), sc = scope(f), c = calc(f, sc), gl = g.goal, kn = sc.items.length - c.pend, pending = sc.items.filter(x => !g.known[x.k]);
+  const top = el("div", "row"); top.style.justifyContent = "space-between"; const tb = el("div", "row"); tb.append(btn(u("dup"), () => dup(f), "small"), btn(u("del"), () => del(f), "small err")); top.append(back(u("meth"), () => window.sqGo("learn")), tb); save();
+  R.append(top, el("h1", null, f.name), el("div", "meta", `${D().catName(f)} · ${u("known")(kn, sc.items.length)}`), bar(kn, sc.items.length));
+  if (!f.cases.length) { const ep = el("section", "panel"), r = el("div", "row"); r.append(isOwn(f) ? btn(u("goTrainerOwn"), () => { if (toTrainer(f)) { D().open(f.id); window.sqGo("dojo"); } }, "main") : btn(u("goTrainer"), () => { D().open(f.id); window.sqGo("dojo"); }, "main")); ep.append(el("p", null, u("noCases")), r); R.append(ep); return; }
+  /* estado frente a la meta (arriba de todo) */
+  const st = el("section", "panel");
+  if (!c.pend) st.append(el("b", null, u("complete")));
+  else {
+    if (c.behind) { st.style.borderColor = "var(--warn)"; st.append(el("b", null, u("behind")(c.behind, Math.ceil(c.behind / c.per))), el("div", "meta", u("carry"))); }
+    else st.append(el("b", null, c.ahead ? u("ahead")(c.ahead) : u("onTrack")));
+    st.append(el("div", "meta", u("plan")(fdate(c.planned), fdate(c.eta))));
+  }
+  R.append(st);
+  /* objetivo diario */
+  const gp = el("section", "panel"); gp.append(el("h3", null, u("goalT")));
+  const r1 = el("label", "row"), rd1 = el("input"), n = el("input"), r2 = el("label", "row"), rd2 = el("input"), dt = el("input");
+  rd1.type = rd2.type = "radio"; rd1.name = rd2.name = "lrm"; rd1.checked = gl.mode !== "date"; rd2.checked = gl.mode === "date";
+  n.type = "number"; n.min = 1; n.value = gl.n; n.style.width = "80px"; dt.type = "date"; dt.value = gl.until;
+  const setG = () => { gl.mode = rd2.checked ? "date" : "day"; gl.n = Math.max(1, +n.value || 1); gl.until = dt.value; gl.start = Date.now(); save(); render(); };   // plan nuevo = atraso en cero
+  [rd1, rd2, n, dt].forEach(x => x.onchange = setG);
+  r1.append(rd1, document.createTextNode(u("gLearn")), n, document.createTextNode(u("gPerDay"))); r2.append(rd2, document.createTextNode(u("gUntil")), dt); gp.append(r1, r2);
+  const info = el("div", "meta");
+  if (!c.pend) info.textContent = "";
+  else if (c.dated) info.textContent = c.late ? u("late") : u("need")(c.per, fdate(c.planned));
+  else if (gl.mode === "date") info.textContent = u("pickDate");
+  else info.textContent = u("pace")(c.per, fdate(c.eta), c.days);
+  gp.append(info);
+  if (c.pend || c.dt) {
+    gp.append(el("div", null, u("today")(c.dt, Math.max(c.per, 0))), bar(c.dt, c.per));
+    if (c.pend) gp.append(el("div", "meta", c.left ? u("missing")(c.left) : u("metToday")));
+    const row = el("div", "row");
+    if (c.pend) row.append(btn(c.left ? u("next")(c.left) : u("more1"), () => startLesson(f, pending.slice(0, c.left || 1)), "main"));
+    const td = learnedOn(f, g, dk(Date.now())); if (td.length) row.append(btn(u("reviewToday")(td.length), () => startLesson(f, td)));
+    gp.append(row);
+  }
+  R.append(gp);
+  /* lección */
+  const lp = el("section", "panel"), rv = el("label", "row"), cb = el("input"); cb.type = "checkbox"; cb.checked = ui.review; cb.onchange = () => { ui.review = cb.checked; render(); };
+  rv.append(cb, document.createTextNode(u("review")));
+  const pool = ui.review ? sc.items : pending; lp.append(el("h3", null, u("lessonT")), rv);
+  const sb = btn(u("start")(pool.length), () => startLesson(f, pool), "main"); sb.disabled = !pool.length; const r3 = el("div", "row"); r3.append(sb); lp.append(r3);
+  if (!pool.length) lp.append(el("div", "meta", u("nothing")));
+  R.append(lp);
+  /* orden y tags: cada tag cuenta TODOS sus casos, aunque otro tag de más arriba los aprenda primero */
+  const tp = el("section", "panel"); tp.append(el("h3", null, u("tagsT")), el("div", "meta", u("tagsHint")));
+  const mv = (k, d) => { const o = sc.order.slice(), i = o.indexOf(k), j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; g.order = o; save(); render(); };
+  sc.order.forEach((k, gi) => {
+    const mem = sc.items.filter(x => tkeys(x.c).includes(k)), kk = mem.filter(x => g.known[x.k]).length, early = mem.filter(x => x.gi < gi).length, row = el("div", "lr-tag");
+    const nm = el("div", "grow"); nm.append(el("b", null, nameOf(sc.info, k)), el("div", "meta", u("known")(kk, mem.length))); if (early) nm.append(el("div", "meta", u("inPrev")(early))); row.append(nm);
+    const pl = ui.review ? mem : mem.filter(x => !g.known[x.k]), go = btn("▶", () => startLesson(f, pl), "small", u("only")); go.disabled = !pl.length;
+    row.append(go, btn("▲", () => mv(k, -1), "small", u("up")), btn("▼", () => mv(k, 1), "small", u("down")), btn("✕", () => { const prev = sc.order.slice(); g.off.push(k); g.order = sc.order.filter(x => x !== k); save(); render(); undoable(u("uTagRm")(nameOf(sc.info, k)), () => { g.off = g.off.filter(x => x !== k); g.order = prev; save(); render(); }); }, "small", u("rm"))); tp.append(row);
+  });
+  if (sc.off.length) { tp.append(el("div", "meta", u("removed"))); const w = el("div", "row"); sc.off.forEach(k => w.append(btn("+ " + nameOf(sc.info, k), () => { g.off = g.off.filter(x => x !== k); g.order = sc.order.concat(k); save(); render(); }, "small", u("restore")))); tp.append(w); }
+  if (sc.out) tp.append(el("div", "meta", u("out")(sc.out)));
+  R.append(tp);
+  /* casos */
+  const cp = el("details", "panel"); cp.open = ui.open; cp.ontoggle = () => { ui.open = cp.open; }; cp.append(el("summary", null, `${u("casesT")} (${sc.items.length})`));
+  sc.items.forEach(x => {
+    const row = el("div", "lr-tag"), ch = el("input"); ch.type = "checkbox"; ch.checked = !!g.known[x.k]; ch.title = u("isKnown"); ch.setAttribute("aria-label", u("isKnown"));
+    ch.onchange = () => { const was = g.known[x.k]; if (ch.checked) { g.known[x.k] = Date.now(); save(); render(); undoable(u("uMarked"), () => { delete g.known[x.k]; save(); render(); }); } else { delete g.known[x.k]; save(); render(); undoable(u("uUnmarked"), () => { g.known[x.k] = was; save(); render(); }); } };
+    const nm = el("div", "grow"), nn = (g.notes[x.k] || []).length; nm.append(el("b", null, x.c.name || "—"), el("div", "meta mono", x.c.alg)); if (nn) nm.append(el("div", "meta", "📝 " + nn));
+    row.append(ch, nm, btn(u("see"), () => startLesson(f, [x]), "small")); cp.append(row);
+  });
+  R.append(cp);
+  /* hoja para imprimir / PDF */
+  const pp = el("section", "panel"); pp.append(el("h3", null, u("prT")), el("div", "meta", u("prHint")));
+  [["img", "prImg"], ["gen", "prGen"], ["cm", "prCm"], ["notes", "prNotes"], ["pend", "prPend"]].forEach(([k, l]) => { const lb = el("label", "row"), c = el("input"); c.type = "checkbox"; c.checked = ui.pr[k]; c.onchange = () => { ui.pr[k] = c.checked; }; lb.append(c, document.createTextNode(u(l))); pp.append(lb); });
+  const pr = el("div", "row"); pr.append(btn(u("prBtn"), () => printSheet(f, sc, ui.pr), "main")); pp.append(pr); R.append(pp);
+  /* historial: últimos 10 días + tiempo de estudio */
+  const hp = el("section", "panel"); hp.append(el("h3", null, u("histT")));
+  let ttl = 0, tcs = 0; for (let i = 0; i < 10; i++) { const key = dk(addDays(Date.now(), -i)), sec = g.time[key] || 0; if (sec) { ttl += sec; tcs += learnedOn(f, g, key).length; } }
+  if (ttl) hp.append(el("div", "meta", u("studyT")(fmin(g.time[dk(Date.now())] || 0), fmin(ttl)) + (tcs && ttl >= 300 ? " · " + u("rate")(Math.round(tcs / (ttl / 3600) * 10) / 10) : "")));
+  for (let i = 0; i < 10; i++) {
+    const t = addDays(Date.now(), -i), key = dk(t), L = learnedOn(f, g, key), lbl = i === 0 ? u("todayL") : i === 1 ? u("yestL") : new Date(t).toLocaleDateString(lg(), { weekday: "short", day: "numeric", month: "short" });
+    const d = el("details", "lr-day"); d.open = !!ui.hd[key]; d.ontoggle = () => { ui.hd[key] = d.open; };
+    const sm = el("summary", null, `${lbl} · ${L.length ? u("casesN")(L.length) : u("none")}${g.time[key] ? " · " + fmin(g.time[key]) : ""}`); if (!L.length) sm.style.color = "var(--muted)"; d.append(sm);
+    if (L.length) { L.forEach(x => d.append(el("div", "meta", (x.c.name || "—") + " · " + x.c.alg))); const r = el("div", "row"); r.append(btn(u("reviewDay"), () => startLesson(f, L), "small")); d.append(r); }
+    hp.append(d);
+  }
+  R.append(hp);
+}
+function step(d) { const L = ui.ls; L.i = Math.max(0, Math.min(L.ids.length, L.i + d)); ui.edit = false; render(); scrollTo(0, 0); }
+function editForm(f, c, done) {
+  const p = el("section", "panel"), D_ = D(), fld = (lbl, node) => { const l = el("label", "lr-f"); l.append(el("span", "meta", lbl), node); return l; };
+  const ta = (v, rows, cls) => { const t = el("textarea", cls || ""); t.rows = rows; t.value = v || ""; return t; };
+  const name = el("input"), tags = el("input"), alg = ta(c.alg, 3, "mono"), gen = ta(c.setup, 2, "mono"), vis = ta(c.vis, 2), hid = ta(c.hid, 2);
+  name.value = c.name || ""; tags.value = c.tags.join(", ");
+  const wa = el("div", "meta"), wg = el("div", "meta"), msg = el("div", "meta"); msg.style.color = "var(--warn)";
+  const warn = (box, txt) => { box.textContent = ""; D_.check(f, txt).issues.slice(0, 3).forEach(m => box.append(el("div", null, u("warn") + m))); };
+  const sync = () => { gen.placeholder = D_.inv(f, alg.value); warn(wa, alg.value); warn(wg, gen.value); };
+  alg.oninput = gen.oninput = sync; sync();
+  let img = c.img || ""; const im = el("img", "pic"), ir = el("div", "row"), file = el("input"), im_msg = el("span", "meta");
+  file.type = "file"; file.accept = "image/*";
+  const sImg = () => { im.classList.toggle("hidden", !img); rmI.classList.toggle("hidden", !img); if (img) im.src = img; };
+  const rmI = btn(u("rmImg"), () => { img = ""; sImg(); }, "small");
+  file.onchange = async () => { if (!file.files[0]) return; try { img = await D_.image(file.files[0]); im_msg.textContent = ""; } catch (e) { im_msg.textContent = u("imgBad"); } file.value = ""; sImg(); };
+  ir.append(file, rmI, im_msg); sImg();
+  const useInv = btn(u("useInv"), () => { gen.value = D_.inv(f, alg.value); sync(); }, "small");
+  const row = el("div", "row");
+  const doSave = () => {
+    const a = alg.value.trim(); if (!a) { msg.textContent = u("needAlg"); return; }
+    if (!gen.value.trim() && !D_.inv(f, a)) { msg.textContent = u("cantInv"); return; }
+    const prev = { name: c.name, alg: c.alg, setup: c.setup, vis: c.vis, hid: c.hid, tags: c.tags.join(", "), img: c.img || "" };
+    D_.edit(f, c, { name: name.value, alg: a, setup: gen.value, vis: vis.value, hid: hid.value, tags: tags.value, img }); save();
+    undoable(u("uEdit"), () => { D_.edit(f, c, prev); save(); render(); }); done();
+  };
+  p.onkeydown = e => { if (e.key === "Escape") { e.preventDefault(); done(); } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); doSave(); } };
+  row.append(btn(u("save"), doSave, "main"), btn(u("cancel"), done));
+  p.append(el("div", "meta", u("editHint")), fld(u("fName"), name), fld(u("fTags"), tags), fld(u("fAlg"), alg), wa, fld(u("fGen"), gen), el("div", "meta", u("fGenHint")), useInv, wg, fld(u("cvis"), vis), fld(u("chid"), hid), fld(u("fImg"), im), ir, msg, row);
+  return p;
+}
+function lesson(R, f) {
+  const L = ui.ls, g = G(f.id), exit = () => { ui.ls = null; ui.edit = false; render(); scrollTo(0, 0); };
+  if (L.i >= L.ids.length) {
+    const c = calc(f, scope(f));
+    R.append(el("h1", null, u("finT")), el("p", null, u("finTxt")(L.marked)), el("p", "meta", u("today")(c.dt, c.per)));
+    const row = el("div", "row"); row.append(btn(u("backM"), exit, "main")); R.append(row); return;
+  }
+  const k = L.ids[L.i], c = f.cases.find(x => ck(x) === k); if (!c) { step(1); return; }
+  ui.cur = { f, k, g };
+  const top = el("div", "row"); top.append(back(u("exit"), exit), el("span", "meta", `${L.i + 1} / ${L.ids.length}`)); R.append(top, bar(L.i + 1, L.ids.length));
+  if (ui.edit) R.append(editForm(f, c, () => { ui.edit = false; render(); }));
+  else {
+    const p = el("section", "panel"), hd = el("div", "row"); hd.style.justifyContent = "space-between"; hd.append(el("b", null, c.name || "—"), btn(u("edit"), () => { ui.edit = true; render(); }, "small")); p.append(hd);
+    if (c.tags.length) { const w = el("div", "row"); c.tags.forEach(t => w.append(el("span", "lr-chip", t))); p.append(w); }
+    const cr = el("div", "row"); cr.append(btn(u("copy"), function () { try { navigator.clipboard.writeText(c.alg); this.textContent = u("copied"); } catch (e) {} }, "small"));
+    p.append(el("div", "lr-big", c.alg), cr, el("div", "lr-gen mono pre", u("gen") + ": " + D().base(f, c)));
+    if (c.img) { const im = el("img", "pic"); im.src = c.img; im.alt = c.name || ""; p.append(im); }
+    const cm = (lbl, txt) => { const n = el("div", "note"); n.append(el("b", null, lbl), el("span", "pre", txt)); n.style.margin = "10px 0 0"; p.append(n); };
+    if (c.vis) cm(u("cvis"), c.vis); if (c.hid) cm(u("chid"), c.hid);
+    if (g.known[k]) { const kw = el("div", "row"); kw.append(el("b", null, u("knows")), btn(u("unknow"), () => { const was = g.known[k]; delete g.known[k]; save(); render(); undoable(u("uUnmarked"), () => { g.known[k] = was; save(); render(); }); }, "small")); p.append(kw); }
+    R.append(p);
+  }
+  /* notas postit: viven solo en esta app */
+  const np = el("section", "panel"), arr = g.notes[k] = g.notes[k] || [], wrap = el("div", "lr-pits");
+  np.append(el("h3", null, u("pitT")), el("div", "meta", u("pitHint")));
+  arr.forEach((nt, i) => { const d = el("div", "lr-pit c" + nt.c), ta = el("textarea"); ta.value = nt.x; ta.placeholder = u("nph"); ta.oninput = () => { nt.x = ta.value; save(); };
+    d.append(ta, btn("×", () => { const n0 = arr.splice(i, 1)[0]; save(); render(); undoable(u("uNoteDel"), () => { arr.splice(Math.min(i, arr.length), 0, n0); save(); render(); }); }, "lr-x", u("delNote"))); wrap.append(d); });
+  const sw = el("div", "row"); sw.append(el("span", "meta", u("addNote")));
+  [0, 1, 2, 3].forEach(ci => sw.append(btn("+", () => addNote(ci), "lr-sw c" + ci, u("addNote"))));
+  np.append(wrap, sw); R.append(np);
+  if (ui.edit) return;
+  const act = el("div", "row"), had = !!g.known[k];
+  act.append(btn(u("prev"), () => step(-1)), btn(u("skip"), () => step(1)), btn(had ? u("nextc") : u("knowGo"), markGo, "main")); act.firstChild.disabled = L.i === 0; R.append(act, el("div", "meta", u("keys")));
+}
+document.addEventListener("keydown", e => {
+  if (window.sqView !== "learn" || !ui.ls || ui.edit || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target, tag = t && t.tagName; if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || (t && t.isContentEditable)) return;
+  if (ui.ls.i >= ui.ls.ids.length) return;
+  if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
+  else if (e.code === "Space") { if (tag === "BUTTON" || tag === "A" || tag === "SUMMARY") return; e.preventDefault(); markGo(); }
+  else if (e.key === "n" || e.key === "N") { e.preventDefault(); addNote(0); }
+  else if (e.key === "e" || e.key === "E") { e.preventDefault(); ui.edit = true; render(); }
+});
+/* tiempo de estudio: cuenta solo con la lección abierta, la pestaña visible y actividad en el último minuto */
+let lastAct = Date.now(); ["keydown", "pointerdown", "pointermove", "touchstart", "scroll"].forEach(ev => addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
+setInterval(() => { if (window.sqView === "learn" && ui.ls && !document.hidden && Date.now() - lastAct < 60000) { const g = G(ui.ls.f), k = dk(Date.now()); g.time[k] = (g.time[k] || 0) + 5; save(); } }, 5000);
+function route(name, sub) { document.documentElement.classList.toggle("lr-view", name === "learn"); if (name !== "learn") return; ui.m = sub || ""; ui.ls = null; ui.edit = false;
+  if (ui.auto && ui.auto.id === ui.m && Date.now() - ui.auto.t < 1500) { const f = getF(ui.m); if (f) { const sc = scope(f), c = calc(f, sc), pend = sc.items.filter(x => !G(f.id).known[x.k]); if (c.left && pend.length) { startLesson(f, pend.slice(0, c.left)); return; } } }
+  render(); scrollTo(0, 0); }
+if (window.sqToday) window.sqToday.reg(() => folders().map(f => {
+  const sc = scope(f), c = calc(f, sc); if (!c.pend && !c.dt) return null; const done = !c.left;
+  return { id: "learn:" + f.id, icon: "📖", title: f.name, done, warn: !!c.behind && !!c.pend, a: c.dt, b: c.per,
+    sub: !c.pend ? u("complete") : done ? u("tdDone")(c.dt, c.per) : u("tdLeft")(c.left, c.dt, c.per) + (c.behind ? " · " + u("behindShort")(c.behind) : ""),
+    open: () => window.sqGo("learn/" + f.id), start: done ? null : () => { ui.auto = { id: f.id, t: Date.now() }; window.sqGo("learn/" + f.id); } };
+}).filter(Boolean));
+window.sqTrash.reg("learnFolder", it => {
+  const f = it.data; if (S.own.some(x => x.id === f.id) || (D() && D().folders().some(x => x.id === f.id))) return { ok: false, why: "exists" };
+  S.own.splice(Math.min(it.idx == null ? S.own.length : it.idx, S.own.length), 0, JSON.parse(JSON.stringify(f))); save(); return { ok: true };
+});
+window.sqLearnData = {   // lo usa el entrenador para saber si una carpeta también está en Aprender
+  shown: id => !!D() && !S.off.includes(id) && D().folders().some(f => f.id === id),
+  hide: ids => { ids.forEach(id => { if (!S.off.includes(id)) S.off.push(id); }); save(); },
+  stash: f => { S.own = S.own.filter(x => x.id !== f.id).concat(JSON.parse(JSON.stringify(f))); S.off = S.off.filter(x => x !== f.id); save(); }
+};
+window.sqLearn = { route, setLang() { const b = $("toastUndo"); if (b) b.textContent = u("undo"); if (window.sqView === "learn") render(); } };
+if (window.sqView === "learn") route("learn", window.sqSub);
+if (window.sqToday) window.sqToday.render();
+})();
 </script>
 
 </body>
